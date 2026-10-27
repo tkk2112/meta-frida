@@ -1,0 +1,21 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/darwin.yml
+
+local_conf_header:
+  darwin-development-sdk: |
+    # Temporary: Darwin cross-Canadian GDB is not yet available.
+    RDEPENDS:packagegroup-cross-canadian-qemuarm64:remove = "gdb-cross-canadian-aarch64"
+
+    TOOLCHAIN_HOST_TASK:append = "\
+        nativesdk-cmake \
+        nativesdk-meson \
+        nativesdk-ninja \
+        nativesdk-pkgconf \
+        nativesdk-python3 \
+    "
+
+    # The SDK needs a real pkg-config executable. Do not allow
+    # sdk-provides-dummy to satisfy its pkgconfig dependency.
+    DUMMYPROVIDES_PACKAGES:remove:pn-nativesdk-sdk-provides-dummy = "pkgconfig"
