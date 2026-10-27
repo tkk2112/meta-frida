@@ -1,0 +1,17 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/base.yml
+
+repos:
+  meta-clang:
+    url: https://github.com/kraj/meta-clang.git
+    commit: ef0d22f21910a0c30c967eeb17d8f209806e2d81
+
+  meta-darwin:
+    url: https://github.com/tkk2112/meta-darwin.git
+    commit: 54579cd4b2f993de7765b8c34f1f0b79342d18b7
+
+local_conf_header:
+  darwin-sdk: |
+    SDKMACHINE = "arm64-darwin"
