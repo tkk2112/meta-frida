@@ -1,0 +1,19 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/darwin-sdk.yml
+
+local_conf_header:
+  darwin-frida-gum: |
+    # First vertical slice: native Frida Gum without JavaScript.
+    PACKAGECONFIG:remove:pn-nativesdk-frida-gum = "gumjs inspector"
+
+    # Upstream Gum uses libunwind/libdwarf for ELF platforms,
+    # not Darwin.
+    DEPENDS:remove:pn-nativesdk-frida-gum = "frida-libunwind frida-libdwarf"
+
+    TOOLCHAIN_HOST_TASK:append = "\
+        nativesdk-frida-gum-dev \
+        nativesdk-frida-gum-staticdev \
+        nativesdk-frida-gum-smoketest \
+    "
