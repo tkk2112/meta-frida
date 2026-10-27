@@ -5,13 +5,13 @@ inherit frida_meson
 FRIDA_MESON_SKIP_ARGS ??= ""
 FRIDA_MESON_OPTIMIZED ??= "${@'0' if d.getVar('DEBUG_BUILD') == '1' else '1'}"
 
-LDFLAGS:append:class-nativesdk = " -Wl,-rpath-link,${STAGING_LIBDIR}/frida/lib"
+LDFLAGS:append:class-nativesdk = " ${@' -Wl,-rpath-link,%s/frida/lib' % d.getVar('STAGING_LIBDIR') if d.getVar('FRIDA_MESON_SUBSYSTEM') == 'linux' else ''}"
 
 def frida_meson_condition(expression, d):
     import ast
 
     subsystem = d.getVar("FRIDA_MESON_SUBSYSTEM")
-    if subsystem != "linux":
+    if subsystem not in {"linux", "macos"}:
         bb.fatal(
             "%s: unsupported Frida dependency platform: %s"
             % (d.getVar("PN"), subsystem)
@@ -23,7 +23,7 @@ def frida_meson_condition(expression, d):
         "os": subsystem,
         "arch": {"aarch64": "arm64", "i586": "x86", "i686": "x86"}.get(arch, arch),
         "config": d.getVar("TCLIBC") or "glibc",
-        "is_apple": False,
+        "is_apple": subsystem == "macos",
         "is_freestanding": False,
         "config_is_optimized": d.getVar("FRIDA_MESON_OPTIMIZED") == "1",
     }
