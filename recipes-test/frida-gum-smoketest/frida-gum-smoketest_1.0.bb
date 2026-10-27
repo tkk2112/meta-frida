@@ -17,6 +17,8 @@ S = "${UNPACKDIR}"
 
 inherit meson pkgconfig
 
+BBCLASSEXTEND = "nativesdk"
+
 PKG_CONFIG_PATH:prepend = "${STAGING_LIBDIR}/frida/lib/pkgconfig:"
 
 do_install:append() {
