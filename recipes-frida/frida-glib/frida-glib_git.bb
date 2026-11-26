@@ -12,6 +12,7 @@ DEPENDS += "\
     frida-pcre2 \
     frida-zlib \
 "
+DEPENDS:append:class-nativesdk:darwin21 = " nativesdk-gettext"
 
 PV = "${@d.getVarFlag('FRIDA_DEP_VERSION', 'glib')}+git"
 
@@ -51,6 +52,7 @@ do_configure:prepend() {
 
 FRIDA_GLIB_LIBRARY_SUFFIX = "a"
 FRIDA_GLIB_LIBRARY_SUFFIX:class-nativesdk = "so"
+FRIDA_GLIB_LIBRARY_SUFFIX:class-nativesdk:darwin21 = "dylib"
 
 do_install:append() {
     for name in \
@@ -98,4 +100,12 @@ FILES:${PN}-staticdev:append = " \
 
 FILES:${PN}:append:class-nativesdk = " \
     ${FRIDA_DEPS_PREFIX}/lib/*.so.* \
+"
+
+FILES:${PN}-dev:append:class-nativesdk:darwin21 = " \
+    ${FRIDA_DEPS_PREFIX}/lib/*-2.0.dylib \
+"
+
+FILES:${PN}:append:class-nativesdk:darwin21 = " \
+    ${FRIDA_DEPS_PREFIX}/lib/*.0.dylib \
 "

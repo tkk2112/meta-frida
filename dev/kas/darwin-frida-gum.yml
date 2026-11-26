@@ -12,8 +12,17 @@ local_conf_header:
     # not Darwin.
     DEPENDS:remove:pn-nativesdk-frida-gum = "frida-libunwind frida-libdwarf"
 
+    TOOLCHAIN_OUTPUTNAME:append = "-frida-gum"
+
+    # Include the linkable archives for consumers of frida-gum-1.0.pc.
     TOOLCHAIN_HOST_TASK:append = "\
         nativesdk-frida-gum-dev \
         nativesdk-frida-gum-staticdev \
-        nativesdk-frida-gum-smoketest \
+        nativesdk-frida-capstone-staticdev \
+        nativesdk-frida-json-glib-staticdev \
+        nativesdk-frida-libffi-staticdev \
+        nativesdk-frida-pcre2-staticdev \
+        nativesdk-frida-tinycc-staticdev \
+        nativesdk-frida-zlib-staticdev \
+        nativesdk-frida-gum-sdk-smoketest \
     "

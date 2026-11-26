@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+root="$(cd -- "$script_dir/../.." && pwd)"
+
+case "${1:-}" in
+    "") config=dev/kas/darwin-sdk.yml ;;
+    --gum) config=dev/kas/darwin-frida-gum.yml ;;
+    *) echo "Usage: $0 [--gum]" >&2; exit 2 ;;
+esac
+
+if [[ $# -gt 1 ]]; then
+    echo "Usage: $0 [--gum]" >&2
+    exit 2
+fi
+
+if [[ -n "${META_DARWIN_LOCAL:-}" ]]; then
+    config+=":dev/kas/darwin-local.yml"
+fi
+
+export YOCTO_OUTPUT_DIR="${YOCTO_OUTPUT_DIR:-$root/dev/out/sdk}"
+
+# The command expands SDK paths inside the build container.
+# shellcheck disable=SC2016
+exec "$script_dir/yocto" shell "$config" -c '
+    set -eu
+    bitbake core-image-minimal -c populate_sdk
+    deploy=$(bitbake-getvar -r core-image-minimal --value SDK_DEPLOY)
+    name=$(bitbake-getvar -r core-image-minimal --value TOOLCHAIN_OUTPUTNAME)
+    : "${deploy:?Missing SDK_DEPLOY}" "${name:?Missing TOOLCHAIN_OUTPUTNAME}"
+    cp "$deploy/$name.sh" "$deploy/$name.host.manifest" \
+        "$deploy/$name.target.manifest" /sdk-output/
+    printf "Exported %s.sh and manifests\n" "$name"
+'

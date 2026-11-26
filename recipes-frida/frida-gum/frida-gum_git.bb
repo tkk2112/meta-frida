@@ -19,6 +19,7 @@ DEPENDS = "\
     gobject-introspection \
     python3-native \
 "
+DEPENDS:append:class-nativesdk:darwin21 = " clang-native"
 
 # GIR generation is not used for the cross-built SDK-host Gum libraries.
 DEPENDS:remove:class-nativesdk = "gobject-introspection"
@@ -32,6 +33,10 @@ PACKAGECONFIG:append:class-nativesdk = " gumjs inspector"
 
 PACKAGECONFIG[gumjs] = "-Dgumjs=enabled -Dquickjs=enabled, -Dgumjs=disabled -Dquickjs=disabled, frida-quickjs frida-quickjs-native"
 PACKAGECONFIG[inspector] = "-Dinspector=enabled, -Dinspector=disabled, frida-libsoup"
+
+CFLAGS:remove:class-nativesdk:darwin21 = "-fcanon-prefix-map"
+
+LDFLAGS:append:class-nativesdk:darwin21 = " -Wl,-rpath,@executable_path/../lib/frida/lib"
 
 inherit frida_meson python3native
 
@@ -59,6 +64,46 @@ FILES:${PN}-dev += "\
 FILES:${PN}-staticdev += "\
     ${FRIDA_DEPS_PREFIX}/lib/*.a \
 "
+
+# Frida Gum needs Clang for C, Objective-C and Objective-C++ on macOS.
+# OE-Core supplies the base cross-file; this adds only the Frida-specific
+# compiler and linker settings.
+FRIDA_DARWIN_CLANG = "\
+    ${STAGING_BINDIR_NATIVE}/clang \
+    --target=arm64-apple-macos \
+    ${@' '.join(flag for flag in (d.getVar('OSX_TOOLCHAIN_OPTIONS') or '').split() if flag.startswith('-mmacosx-version-min='))} \
+    --sysroot=${RECIPE_SYSROOT} \
+    -isystem ${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/usr/include \
+    -F${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/System/Library/Frameworks \
+"
+
+FRIDA_DARWIN_LINK_FLAGS = "\
+    ${LDFLAGS} \
+    --ld-path=${STAGING_BINDIR_TOOLCHAIN}/${TARGET_PREFIX}ld \
+    -L${RECIPE_SYSROOT}${SDKPATHNATIVE}/usr/lib \
+    -L${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/usr/lib \
+    -L${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/usr/lib/system \
+    -F${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/System/Library/Frameworks \
+"
+
+MESON_CROSS_FILE:append:class-nativesdk:darwin21 = " --cross-file ${WORKDIR}/frida-darwin.cross"
+
+# nooelint: oelint.task.heredocs - Render Meson arrays from the effective toolchain flags
+do_write_config:append:class-nativesdk() {
+    if [ "${SDK_OS}" = "darwin21" ]; then
+        cat > "${WORKDIR}/frida-darwin.cross" <<EOF
+[binaries]
+c = ${@meson_array('FRIDA_DARWIN_CLANG', d)}
+objc = ${@meson_array('FRIDA_DARWIN_CLANG', d)}
+objcpp = ${@meson_array('FRIDA_DARWIN_CLANG', d)}
+
+[built-in options]
+c_link_args = ${@meson_array('FRIDA_DARWIN_LINK_FLAGS', d)}
+objc_link_args = ${@meson_array('FRIDA_DARWIN_LINK_FLAGS', d)}
+objcpp_link_args = ${@meson_array('FRIDA_DARWIN_LINK_FLAGS', d)}
+EOF
+    fi
+}
 
 do_configure:prepend() {
     sed \

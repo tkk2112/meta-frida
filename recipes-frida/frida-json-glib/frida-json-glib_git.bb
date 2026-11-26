@@ -8,6 +8,7 @@ LICENSE = "LGPL-2.1-or-later"
 LIC_FILES_CHKSUM = "file://COPYING;md5=41890f71f740302b785c27661123bff5"
 
 DEPENDS = "frida-glib"
+DEPENDS:append:class-nativesdk:darwin21 = " glib-2.0-native"
 
 PV = "${@d.getVarFlag('FRIDA_DEP_VERSION', 'json-glib')}+git"
 
