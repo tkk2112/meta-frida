@@ -32,12 +32,23 @@ FRIDA_COMPONENT = "frida-core"
 
 inherit frida_meson
 
-SRC_URI += "\
+# nooelint: oelint.var.override - The additional releng sources require named SRC_URI entries
+SRC_URI = "\
+    ${FRIDA_SOURCE_URI};name=core \
+    ${FRIDA_RELENG_URI};name=releng;destsuffix=${BP}/releng \
+    ${FRIDA_RELENG_MESON_URI};name=relengmeson;destsuffix=${BP}/releng/meson \
+    ${FRIDA_RELENG_TOMLKIT_URI};name=relengtomlkit;destsuffix=${BP}/releng/tomlkit \
     file://frida-core.cross.in \
     file://frida-core.native.in \
     file://frida-valac.in \
 "
 SRC_URI:append:class-nativesdk = " file://frida-core.nativesdk.cross"
+
+SRCREV_core = "${FRIDA_SOURCE_SRCREV}"
+SRCREV_releng = "${FRIDA_RELENG_SRCREV}"
+SRCREV_relengmeson = "${FRIDA_RELENG_MESON_SRCREV}"
+SRCREV_relengtomlkit = "${FRIDA_RELENG_TOMLKIT_SRCREV}"
+SRCREV_FORMAT = "core_releng_relengmeson_relengtomlkit"
 
 # Core installs into normal system locations, unlike private dependencies.
 FRIDA_MESON_PREFIX = "${prefix}"

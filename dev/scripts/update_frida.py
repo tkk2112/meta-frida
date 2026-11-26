@@ -551,6 +551,7 @@ def format_lock(
     release_revision: str,
     releng_url: str,
     releng_revision: str,
+    releng_submodules: Mapping[str, tuple[str, str]],
     components: Mapping[str, tuple[str, str]],
     packages: Mapping[str, Any],
     dependency_versions: Mapping[str, str],
@@ -572,8 +573,12 @@ def format_lock(
         "",
         f'FRIDA_RELENG_URI = "{bitbake_git_uri(releng_url)}"',
         f'FRIDA_RELENG_SRCREV = "{releng_revision}"',
-        "",
     ]
+    for name, (url, revision) in sorted(releng_submodules.items()):
+        prefix = f"FRIDA_RELENG_{name.upper()}"
+        lines.append(f'{prefix}_URI = "{bitbake_git_uri(url)}"')
+        lines.append(f'{prefix}_SRCREV = "{revision}"')
+    lines.append("")
 
     for identifier in sorted(components):
         url, revision = components[identifier]
@@ -734,6 +739,8 @@ def generate_lock(
             verbose=verbose,
         )
 
+        releng_submodules = {name: submodule_info(releng, name) for name in ("meson", "tomlkit")}
+
         print("\nLoading dependency manifest")
         print("  implementation: releng.deps.load_dependency_parameters()")
         print(f"  releng:         {releng_revision}")
@@ -821,6 +828,7 @@ def generate_lock(
             release_revision=release_revision,
             releng_url=releng_url,
             releng_revision=releng_revision,
+            releng_submodules=releng_submodules,
             components=components,
             packages=packages,
             dependency_versions=versions,

@@ -54,6 +54,7 @@ def test_generated_lock_contains_dependency_versions():
         release_revision="b" * 40,
         releng_url="https://github.com/frida/releng.git",
         releng_revision="c" * 40,
+        releng_submodules={},
         components={},
         packages={},
         dependency_versions=versions,

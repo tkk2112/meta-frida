@@ -49,6 +49,10 @@ version = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                 release_revision="c" * 40,
                 releng_url="https://github.com/frida/releng.git",
                 releng_revision="d" * 40,
+                releng_submodules={
+                    "meson": ("https://github.com/frida/meson.git", "a" * 40),
+                    "tomlkit": ("https://github.com/python-poetry/tomlkit.git", "b" * 40),
+                },
                 components={},
                 packages=packages,
                 dependency_versions=dict.fromkeys(MODULE["LOCK_DEP_VERSION_NAMES"], "1.2.3"),
@@ -56,6 +60,13 @@ version = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                 gvdb_url="https://gitlab.gnome.org/GNOME/gvdb.git",
                 gvdb_revision="e" * 40,
             )
+            assignments = MODULE["parse_lock_assignments"](lock)
+            assert assignments["FRIDA_RELENG_MESON_URI"] == "git://github.com/frida/meson.git;protocol=https;nobranch=1"
+            assert assignments["FRIDA_RELENG_MESON_SRCREV"] == "a" * 40
+            assert assignments["FRIDA_RELENG_TOMLKIT_URI"] == (
+                "git://github.com/python-poetry/tomlkit.git;protocol=https;nobranch=1"
+            )
+            assert assignments["FRIDA_RELENG_TOMLKIT_SRCREV"] == "b" * 40
             assert 'FRIDA_DEP_MESON_COUNT[capstone] = "2"' in lock
             assert 'FRIDA_DEP_MESON_WHEN[capstone-000] = "not machine.is_freestanding"' in lock
             assert 'FRIDA_DEP_MESON_COUNT[zlib] = "0"' in lock

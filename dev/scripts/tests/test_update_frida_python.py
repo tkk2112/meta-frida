@@ -147,6 +147,7 @@ class TestFridaPythonUpdate(unittest.TestCase):
             release_revision="a" * 40,
             releng_url="https://github.com/frida/releng.git",
             releng_revision="b" * 40,
+            releng_submodules={},
             components={},
             packages={},
             dependency_versions=dict.fromkeys(updater.LOCK_DEP_VERSION_NAMES, "1.2.3"),

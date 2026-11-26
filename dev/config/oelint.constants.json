@@ -1,9 +1,16 @@
 {
+  "replacements": {
+    "machines": [
+      "darwin21"
+    ]
+  },
   "variables": {
     "known": [
       "FRIDA_COMPONENT",
       "FRIDA_COMPONENT_SRCREV",
       "FRIDA_COMPONENT_URI",
+      "FRIDA_DARWIN_CLANG",
+      "FRIDA_DARWIN_LINK_FLAGS",
       "FRIDA_DEP",
       "FRIDA_DEPS_PREFIX",
       "FRIDA_DEP_MESON_ARG",
@@ -20,7 +27,11 @@
       "FRIDA_PYTHON_SHA256",
       "FRIDA_RELEASE_SRCREV",
       "FRIDA_RELEASE_URI",
+      "FRIDA_RELENG_MESON_SRCREV",
+      "FRIDA_RELENG_MESON_URI",
       "FRIDA_RELENG_SRCREV",
+      "FRIDA_RELENG_TOMLKIT_SRCREV",
+      "FRIDA_RELENG_TOMLKIT_URI",
       "FRIDA_RELENG_URI",
       "FRIDA_SOURCE_KIND",
       "FRIDA_SOURCE_NAME",

@@ -11,6 +11,10 @@ FRIDA_RELEASE_SRCREV = "adf8be5f5b7f3840521783b628a191b62d7e6f66"
 
 FRIDA_RELENG_URI = "git://github.com/frida/releng.git;protocol=https;nobranch=1"
 FRIDA_RELENG_SRCREV = "8429c0c9caf8b071955f64869a1b0ede58ad9f34"
+FRIDA_RELENG_MESON_URI = "git://github.com/frida/meson.git;protocol=https;nobranch=1"
+FRIDA_RELENG_MESON_SRCREV = "145667c57ed2649ddcc6fbb11b6008e0d451df1d"
+FRIDA_RELENG_TOMLKIT_URI = "git://github.com/python-poetry/tomlkit.git;protocol=https;nobranch=1"
+FRIDA_RELENG_TOMLKIT_SRCREV = "911cccd630965ff423316e25b4685ecf7df0ec0a"
 
 FRIDA_COMPONENT_URI[frida-core] = "git://github.com/frida/frida-core.git;protocol=https;nobranch=1"
 FRIDA_COMPONENT_SRCREV[frida-core] = "57161b0ddd2311adf18e84f4680f9cb935ce8376"
