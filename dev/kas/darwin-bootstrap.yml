@@ -1,0 +1,11 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/darwin.yml
+
+local_conf_header:
+  darwin-bootstrap: |
+    BBMASK = "/repo/recipes-(frida|devtools|tests?)/"
+
+    # Bootstrap only: isolate the unresolved macOS ARM64 GDB link failure.
+    RDEPENDS:packagegroup-cross-canadian-qemuarm64:remove = "gdb-cross-canadian-aarch64"
