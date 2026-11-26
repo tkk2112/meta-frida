@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     env:
-      UV_PYTHON: "3.13"
+      UV_PYTHON: "3.14"
 
     steps:
       - name: Checkout
@@ -38,6 +38,9 @@ jobs:
 
       - name: Run oelint-adv
         run: make lint
+
+      - name: Run Python unit tests
+        run: make test-unit
 
   parse:
     name: Main / BitBake parse
