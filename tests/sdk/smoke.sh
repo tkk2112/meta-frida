@@ -13,24 +13,24 @@ FRIDA_EXPECTED_VERSION=$(
 test -n "$FRIDA_EXPECTED_VERSION"
 export FRIDA_EXPECTED_VERSION
 
-: "${BUILDDIR:?Run inside dev/scripts/yocto shell}"
-
-topdir=$(bitbake-getvar --value TOPDIR)
-deploy="$topdir/tmp/deploy/sdk"
-
-echo "=== Locate SDK installer ==="
-
-sdk_installer=$(bitbake-getvar -r core-image-minimal --value TOOLCHAIN_OUTPUTNAME)
-: "${sdk_installer:?Missing TOOLCHAIN_OUTPUTNAME}"
-
-installer="$deploy/$sdk_installer.sh"
+case $# in
+    0)
+        : "${BUILDDIR:?Run inside dev/scripts/yocto shell or pass an SDK installer}"
+        deploy=$(bitbake-getvar -r core-image-minimal --value SDK_DEPLOY)
+        sdk_installer=$(bitbake-getvar -r core-image-minimal --value TOOLCHAIN_OUTPUTNAME)
+        : "${deploy:?Missing SDK_DEPLOY}" "${sdk_installer:?Missing TOOLCHAIN_OUTPUTNAME}"
+        installer="$deploy/$sdk_installer.sh"
+        ;;
+    1) installer=$1 ;;
+    *) echo "Usage: $0 [yocto-sdk-installer.sh]" >&2; exit 2 ;;
+esac
 
 if [ ! -f "$installer" ]; then
     echo "ERROR: SDK installer not found: $installer" >&2
     exit 1
 fi
 
-destination=$(mktemp -d /work/frida-sdk-test.XXXXXX)
+destination=$(mktemp -d "${TMPDIR:-/tmp}/frida-sdk-test.XXXXXX")
 
 cleanup() {
     rm -rf "$destination"
