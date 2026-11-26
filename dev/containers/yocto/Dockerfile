@@ -9,6 +9,10 @@ USER root
 
 ENV UV_PYTHON_DOWNLOADS=never
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nodejs npm \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN test -n "$FRIDA_VERSION" \
     && uv venv --python /usr/bin/python3 /opt/frida-python \
     && uv pip install --python /opt/frida-python/bin/python \
