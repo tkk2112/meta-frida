@@ -40,6 +40,23 @@ if [[ "$(basename "$engine")" == "podman" ]]; then
     runtime_args+=(--security-opt label=disable)
 fi
 
+mount_args=()
+
+if [[ -n "${META_DARWIN_LOCAL:-}" ]]; then
+    if [[ ! -f "$META_DARWIN_LOCAL/conf/layer.conf" ]]; then
+        echo "error: META_DARWIN_LOCAL must point to a meta-darwin layer" >&2
+        exit 1
+    fi
+    darwin_local="$(cd -- "$META_DARWIN_LOCAL" && pwd -P)"
+    mount_args+=(-v "$darwin_local:/meta-darwin-local:ro")
+fi
+
+if [[ -n "${YOCTO_OUTPUT_DIR:-}" ]]; then
+    mkdir -p -- "$YOCTO_OUTPUT_DIR"
+    output_dir="$(cd -- "$YOCTO_OUTPUT_DIR" && pwd -P)"
+    mount_args+=(-v "$output_dir:/sdk-output:rw")
+fi
+
 "$engine" build \
     --build-arg "KAS_VERSION=$KAS_VERSION" \
     --build-arg "FRIDA_VERSION=$frida_version" \
@@ -128,6 +145,7 @@ exec "$engine" run \
     -e GIT_CONFIG_VALUE_0=/repo \
     -v "$root:/repo:ro" \
     -v "$work_volume:/work:rw" \
+    "${mount_args[@]}" \
     -w /repo \
     "$image" \
     "$@"

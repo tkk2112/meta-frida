@@ -1,0 +1,7 @@
+header:
+  version: 19
+
+repos:
+  meta-darwin:
+    url: null
+    path: /meta-darwin-local

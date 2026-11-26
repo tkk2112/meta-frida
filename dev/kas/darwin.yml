@@ -10,8 +10,18 @@ repos:
 
   meta-darwin:
     url: https://github.com/tkk2112/meta-darwin.git
-    commit: 54579cd4b2f993de7765b8c34f1f0b79342d18b7
+    branch: wrynose
+    commit: b44a6d954649efd1fd2732fdfd8bfdd4765841ab
 
 local_conf_header:
   darwin-sdk: |
     SDKMACHINE = "arm64-darwin"
+
+    # The installed SDK uses GCC. Build-host Clang is selected by affected recipes.
+    CLANGSDK = "0"
+    # The companion packagegroup expands this even when CLANGSDK is disabled.
+    CLANGCROSSCANADIANDEPS ?= ""
+
+    # Use the Frida SDK shell installer for these development configurations.
+    TOOLCHAIN_SHAR_EXT_TMPL:darwinsdk = "${FRIDA_LAYERDIR}/conf/files/frida-darwin-sdk-installer.sh"
+    SDK_RELOCATE_AFTER_INSTALL:darwinsdk = "0"
