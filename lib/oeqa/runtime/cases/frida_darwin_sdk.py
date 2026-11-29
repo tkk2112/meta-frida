@@ -21,7 +21,12 @@ class FridaDarwinSdkTest(OERuntimeTestCase):
 
         self.target.copyTo(str(archive), f"{workdir}/sample.tar.gz")
         status, output = self.target.run(
-            f"cd {directory} && tar -xzf sample.tar.gz && cd linux-smoke && "
+            f"tar -xzf {directory}/sample.tar.gz -C {directory}", timeout=30
+        )
+        self.assertEqual(status, 0, output)
+
+        status, output = self.target.run(
+            f"cd {directory}/linux-smoke && "
             "sysroot/lib/ld-linux-aarch64.so.1 --library-path sysroot/lib ./smoke-c",
             timeout=30,
         )
