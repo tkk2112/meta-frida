@@ -13,6 +13,7 @@ DEPENDS = "\
     python3-setuptools-native \
 "
 DEPENDS:append:class-nativesdk = " patchelf-native"
+DEPENDS:remove:class-nativesdk:darwin21 = " patchelf-native"
 
 require conf/include/frida_lock.inc
 
@@ -26,14 +27,25 @@ S = "${UNPACKDIR}/frida-${PV}"
 
 inherit meson python3targetconfig frida_sdk
 
+require conf/include/frida-darwin-rpath.inc
+
+LDFLAGS:append:class-nativesdk:darwin21 = "\
+    -Wl,-rpath,@loader_path/../../.. \
+    -Wl,-rpath,@loader_path/../../../frida/lib \
+"
+
 do_install:append:class-nativesdk() {
     for extension in "${D}${PYTHON_SITEPACKAGES_DIR}/frida"/_frida*.so; do
         test -f "${extension}" || \
             bbfatal "Frida Python extension not installed"
 
-        "${STAGING_BINDIR_NATIVE}/patchelf" \
-            --set-rpath '$ORIGIN/../../../frida/lib:$ORIGIN/../../..' \
-            "${extension}"
+        if [ "${SDK_OS}" = "darwin21" ]; then
+            frida_darwin_strip_build_rpath "$extension"
+        else
+            "${STAGING_BINDIR_NATIVE}/patchelf" \
+                --set-rpath '$ORIGIN/../../../frida/lib:$ORIGIN/../../..' \
+                "${extension}"
+        fi
     done
 }
 
