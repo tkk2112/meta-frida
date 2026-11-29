@@ -25,11 +25,20 @@ class FridaDarwinSdkTest(OERuntimeTestCase):
         )
         self.assertEqual(status, 0, output)
 
-        status, output = self.target.run(
-            f"cd {directory}/linux-smoke && "
-            "sysroot/lib/ld-linux-aarch64.so.1 --library-path sysroot/lib ./smoke-c",
-            timeout=30,
-        )
-        self.assertEqual(status, 0, output)
-        self.assertEqual(output.strip(), "Yocto SDK C smoke test")
-        self.logger.info("PASS: Darwin SDK sample ran in the Linux ARM64 guest")
+        for language, program, expected in (
+            ("C", "smoke-c", "Yocto SDK C smoke test"),
+            ("C++", "smoke-cxx", "result=18"),
+        ):
+            with self.subTest(language=language):
+                status, output = self.target.run(
+                    f"cd {directory}/linux-smoke && "
+                    "sysroot/lib/ld-linux-aarch64.so.1 --library-path sysroot/lib "
+                    f"./{program}",
+                    timeout=30,
+                )
+                self.assertEqual(status, 0, output)
+                self.assertEqual(output.strip(), expected)
+                self.logger.info(
+                    "PASS: Darwin SDK %s sample ran in the Linux ARM64 guest",
+                    language,
+                )
