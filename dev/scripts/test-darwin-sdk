@@ -300,9 +300,13 @@ import sys
 
 pkg_config, libdir, source, output = sys.argv[1:]
 flags = subprocess.check_output([pkg_config, "--cflags", "--libs", "frida-gum-1.0"], text=True)
+flags = shlex.split(flags)
+first_library = next(index for index, flag in enumerate(flags) if flag.startswith("-l"))
+# Keep Frida's patched static libffi ahead of the generic SDK libffi.
+flags.insert(first_library, f"-L{libdir}")
 subprocess.run(
     ["/usr/bin/xcrun", "--sdk", "macosx", "clang", "-arch", "arm64", source,
-     f"-L{libdir}", *shlex.split(flags), "-Xlinker", "-rpath", "-Xlinker", libdir,
+     *flags, "-Xlinker", "-rpath", "-Xlinker", libdir,
      "-Xlinker", "-rpath", "-Xlinker", f"{libdir}/frida/lib", "-o", output],
     check=True,
 )
