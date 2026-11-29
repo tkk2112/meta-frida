@@ -1,0 +1,8 @@
+header:
+  version: 19
+
+local_conf_header:
+  darwin-sdk-runtime: |
+    TEST_SUITES:append = " frida_darwin_sdk"
+    TESTIMAGE_UPDATE_VARS:append = " FRIDA_DARWIN_SMOKE_ARCHIVE"
+    FRIDA_DARWIN_SMOKE_ARCHIVE = "/sdk-output/linux-smoke.tar.gz"

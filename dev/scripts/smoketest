@@ -9,6 +9,7 @@ usage() {
     cat <<EOF
 Usage: smoketest <name>
        smoketest --all
+       smoketest --darwin-sdk <installer>
 
 Available smoke tests:
 EOF
@@ -18,6 +19,16 @@ EOF
         printf '  %s\n' "$(basename "$config" .yml)"
     done
 }
+
+if [[ $# -eq 2 && "$1" == --darwin-sdk ]]; then
+    output="$(mktemp -d "${TMPDIR:-/tmp}/frida-darwin-runtime.XXXXXXXX")"
+    trap 'rm -rf -- "$output"' EXIT
+
+    "$SCRIPT_DIR/test-darwin-sdk" --linux-output "$output" "$2"
+    YOCTO_OUTPUT_DIR="$output" "$SCRIPT_DIR/yocto" build \
+        dev/kas/smoketest-base.yml:dev/kas/smoketest/core.yml:dev/kas/smoketest-darwin-sdk.yml
+    exit
+fi
 
 if [[ $# -ne 1 ]]; then
     usage >&2
