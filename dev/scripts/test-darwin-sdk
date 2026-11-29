@@ -7,15 +7,17 @@ if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
 fi
 
 usage() {
-    echo "Usage: $0 [--gum] [--linux-output directory] <yocto-sdk-installer.sh>" >&2
+    echo "Usage: $0 [--gum] [--frida] [--linux-output directory] <yocto-sdk-installer.sh>" >&2
     exit 2
 }
 
 check_gum=no
+check_frida=no
 linux_output=
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gum) check_gum=yes; shift ;;
+        --frida) check_frida=yes; shift ;;
         --linux-output)
             [[ $# -ge 2 && -n "$2" ]] || usage
             linux_output=$2
@@ -278,6 +280,15 @@ for binary in \
 done
 
 echo "PASS: macOS ARM64 SDK supports GCC, pkg-config, CMake and Meson"
+
+if [[ "$check_frida" == yes ]]; then
+    echo "=== Verify native Frida Core and host tools ==="
+    native_bindir="$OECORE_NATIVE_SYSROOT/usr/bin"
+    "$native_bindir/frida-core-host-smoketest"
+    "$native_bindir/python3" -c 'import frida; print("Frida Python:", frida.__version__)'
+    "$native_bindir/frida-ps" --version
+    "$native_bindir/frida-trace" --help >/dev/null
+fi
 
 if [[ "$check_gum" == yes ]]; then
     echo "=== Run the packaged macOS Gum smoke test ==="

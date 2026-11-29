@@ -1,0 +1,9 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/sdk.yml
+    - dev/kas/darwin-sdk.yml
+
+local_conf_header:
+  darwin-frida-tools: |
+    TOOLCHAIN_OUTPUTNAME:append = "-frida-tools"

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
-SUMMARY = "Frida Linux SDK host tools"
-DESCRIPTION = "Frida C API, Python bindings, and command-line tools for SDK-host Linux."
+SUMMARY = "Frida SDK host tools"
+DESCRIPTION = "Frida C API, Python bindings, and command-line tools for the SDK host."
 HOMEPAGE = "https://frida.re/"
 
 LICENSE = "MIT"
