@@ -38,6 +38,9 @@ EXTRA_OEMESON:append = " \
 EXTRA_OEMESON:remove:class-nativesdk = "-Ddefault_library=static"
 EXTRA_OEMESON:append:class-nativesdk = " -Ddefault_library=shared"
 
+# Gum installs a GLib allocator that system vasprintf does not use.
+EXTRA_OEMESON:append:class-nativesdk:darwin21 = " -Dprintf=internal"
+
 do_configure:prepend() {
     for dependency in libffi libpcre2-8 zlib; do
         resolved="$(
