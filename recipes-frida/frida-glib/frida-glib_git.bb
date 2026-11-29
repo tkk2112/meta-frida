@@ -24,6 +24,9 @@ SRC_URI = "\
     ${FRIDA_GLIB_GVDB_URI};name=gvdb;destsuffix=${BP}/subprojects/gvdb \
 "
 
+# nooelint: oelint.file.patchsignedoff - DCO sign-off requires the contributor’s attestation
+SRC_URI:append:class-nativesdk = " file://0001-gio-drain-shared-task-pool-before-GLib-shutdown.patch"
+
 SRCREV_glib = "${FRIDA_SOURCE_SRCREV}"
 SRCREV_gvdb = "${FRIDA_GLIB_GVDB_SRCREV}"
 SRCREV_FORMAT = "glib_gvdb"

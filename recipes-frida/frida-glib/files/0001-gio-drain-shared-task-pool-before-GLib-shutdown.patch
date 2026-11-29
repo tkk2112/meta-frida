@@ -1,0 +1,23 @@
+Subject: [PATCH] gio: drain the shared task pool before GLib shutdown
+
+Frida Core calls gio_shutdown before glib_shutdown. With shared GIO,
+gio_shutdown was a no-op, leaving its GTask pool registered. The global
+thread pool shutdown can then release it before the GTask destructor,
+which still holds the pointer.
+
+Drain the task pool at the explicit shutdown boundary, as in static
+GIO. The GTask destructor is safe to call again because the pool
+pointer is cleared by _g_task_shutdown.
+
+Upstream-Status: Pending
+---
+--- a/gio/gio-init.c
++++ b/gio/gio-init.c
+@@ -50,6 +50,7 @@
+ void
+ gio_shutdown (void)
+ {
++  _g_task_shutdown ();
+ }
+
+ void
