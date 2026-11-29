@@ -23,6 +23,7 @@ DEPENDS:append:class-nativesdk:darwin21 = " clang-native"
 
 # GIR generation is not used for the cross-built SDK-host Gum libraries.
 DEPENDS:remove:class-nativesdk = "gobject-introspection"
+DEPENDS:remove:class-nativesdk:darwin21 = "frida-libdwarf frida-libunwind"
 
 PV = "${FRIDA_VERSION}+git"
 
@@ -68,23 +69,7 @@ FILES:${PN}-staticdev += "\
 # Frida Gum needs Clang for C, Objective-C and Objective-C++ on macOS.
 # OE-Core supplies the base cross-file; this adds only the Frida-specific
 # compiler and linker settings.
-FRIDA_DARWIN_CLANG = "\
-    ${STAGING_BINDIR_NATIVE}/clang \
-    --target=arm64-apple-macos \
-    ${@' '.join(flag for flag in (d.getVar('OSX_TOOLCHAIN_OPTIONS') or '').split() if flag.startswith('-mmacosx-version-min='))} \
-    --sysroot=${RECIPE_SYSROOT} \
-    -isystem ${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/usr/include \
-    -F${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/System/Library/Frameworks \
-"
-
-FRIDA_DARWIN_LINK_FLAGS = "\
-    ${LDFLAGS} \
-    --ld-path=${STAGING_BINDIR_TOOLCHAIN}/${TARGET_PREFIX}ld \
-    -L${RECIPE_SYSROOT}${SDKPATHNATIVE}/usr/lib \
-    -L${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/usr/lib \
-    -L${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/usr/lib/system \
-    -F${RECIPE_SYSROOT}${SDKPATHNATIVE}/runtime/System/Library/Frameworks \
-"
+require conf/include/frida-darwin-clang.inc
 
 MESON_CROSS_FILE:append:class-nativesdk:darwin21 = " --cross-file ${WORKDIR}/frida-darwin.cross"
 

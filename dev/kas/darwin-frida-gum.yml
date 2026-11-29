@@ -8,10 +8,6 @@ local_conf_header:
     # First vertical slice: native Frida Gum without JavaScript.
     PACKAGECONFIG:remove:pn-nativesdk-frida-gum = "gumjs inspector"
 
-    # Upstream Gum uses libunwind/libdwarf for ELF platforms,
-    # not Darwin.
-    DEPENDS:remove:pn-nativesdk-frida-gum = "frida-libunwind frida-libdwarf"
-
     TOOLCHAIN_OUTPUTNAME:append = "-frida-gum"
 
     # Include the linkable archives for consumers of frida-gum-1.0.pc.

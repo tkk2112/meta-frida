@@ -25,12 +25,18 @@ DEPENDS = "\
     python3-native \
 "
 DEPENDS:append:class-nativesdk = " patchelf-native"
+DEPENDS:append:class-nativesdk:darwin21 = " clang-native"
+DEPENDS:remove:class-nativesdk:darwin21 = " frida-libbpf patchelf-native"
 
 PV = "${FRIDA_VERSION}+git"
 
 FRIDA_COMPONENT = "frida-core"
 
 inherit frida_meson
+
+require conf/include/frida-darwin-clang.inc
+
+require conf/include/frida-darwin-rpath.inc
 
 # nooelint: oelint.var.override - The additional releng sources require named SRC_URI entries
 SRC_URI = "\
@@ -43,6 +49,9 @@ SRC_URI = "\
     file://frida-valac.in \
 "
 SRC_URI:append:class-nativesdk = " file://frida-core.nativesdk.cross"
+
+# nooelint: oelint.file.patchsignedoff - DCO sign-off requires the contributor’s attestation
+SRC_URI:append:class-nativesdk:darwin21 = " file://0001-meson-guard-Darwin-payload-build-tools.patch"
 
 SRCREV_core = "${FRIDA_SOURCE_SRCREV}"
 SRCREV_releng = "${FRIDA_RELENG_SRCREV}"
@@ -77,6 +86,31 @@ FRIDA_CORE_ASSETS:class-nativesdk = "installed"
 
 MESON_CROSS_FILE:append = " --cross-file ${B}/frida-core.cross"
 MESON_CROSS_FILE:append:class-nativesdk = " --cross-file ${UNPACKDIR}/frida-core.nativesdk.cross"
+
+CFLAGS:remove:class-nativesdk:darwin21 = "-fcanon-prefix-map"
+LDFLAGS:append:class-nativesdk:darwin21 = " -Wl,-rpath,@loader_path/frida/lib"
+MESON_CROSS_FILE:append:class-nativesdk:darwin21 = " --cross-file ${WORKDIR}/frida-darwin.cross"
+
+# nooelint: oelint.task.heredocs - Render the Darwin compiler and tool locations
+do_write_config:append:class-nativesdk() {
+    if [ "${SDK_OS}" = "darwin21" ]; then
+        cat > "${WORKDIR}/frida-darwin.cross" <<EOF
+[binaries]
+c = ${@meson_array('FRIDA_DARWIN_CLANG', d)}
+objc = ${@meson_array('FRIDA_DARWIN_CLANG', d)}
+objcpp = ${@meson_array('FRIDA_DARWIN_CLANG', d)}
+otool = '${STAGING_BINDIR_TOOLCHAIN}/${TARGET_PREFIX}otool'
+libtool = '${STAGING_BINDIR_TOOLCHAIN}/${TARGET_PREFIX}libtool'
+install_name_tool = '${STAGING_BINDIR_TOOLCHAIN}/${TARGET_PREFIX}install_name_tool'
+lipo = '${STAGING_BINDIR_TOOLCHAIN}/${TARGET_PREFIX}lipo'
+
+[built-in options]
+c_link_args = ${@meson_array('FRIDA_DARWIN_LINK_FLAGS', d)}
+objc_link_args = ${@meson_array('FRIDA_DARWIN_LINK_FLAGS', d)}
+objcpp_link_args = ${@meson_array('FRIDA_DARWIN_LINK_FLAGS', d)}
+EOF
+    fi
+}
 
 EXTRA_OEMESON:append = "\
     --native-file=${B}/frida-core.native \
@@ -150,14 +184,17 @@ do_install:append:class-target() {
         bbfatal "frida-server was not installed"
 }
 do_install:append:class-nativesdk() {
-    library="${D}${libdir}/libfrida-core-1.0.so"
+    library="${D}${libdir}/libfrida-core-1.0${SOLIBS}"
 
     test -f "${library}" || \
         bbfatal "Frida Core shared library not installed"
 
-    "${STAGING_BINDIR_NATIVE}/patchelf" \
-        --set-rpath '$ORIGIN/frida/lib' \
-        "${library}"
+    if [ "${SDK_OS}" = "darwin21" ]; then
+        frida_darwin_strip_build_rpath "$library"
+    else
+        "${STAGING_BINDIR_NATIVE}/patchelf" \
+            --set-rpath '$ORIGIN/frida/lib' "$library"
+    fi
 }
 
 FILES:${PN} += "\
@@ -173,6 +210,7 @@ FILES:${PN}:append:class-nativesdk = " ${libdir}/frida-1.0"
 
 # Frida Core installs an unversioned shared library, not a .so symlink.
 SOLIBS:class-nativesdk = ".so"
+SOLIBS:class-nativesdk:darwin21 = ".dylib"
 FILES_SOLIBSDEV:class-nativesdk = ""
 
 # SDK-host tools connect to frida-server remotely.

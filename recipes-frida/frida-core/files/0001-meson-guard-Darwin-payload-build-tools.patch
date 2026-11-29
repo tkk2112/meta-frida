@@ -1,0 +1,47 @@
+Subject: [PATCH] meson: guard Darwin payload build tools
+
+A shared Core built for remote clients does not post-process any helper,
+agent or application. Defer the signing tool lookup until Meson knows
+which targets are enabled. Require JavaScript tooling on Darwin only
+when building the local agent scripts or another JavaScript backend.
+
+Upstream-Status: Pending
+---
+--- a/meson.build
++++ b/meson.build
+@@ -517,11 +517,9 @@
+ if host_os_family == 'darwin'
+   install_name_tool = find_program('install_name_tool')
+   lipo = find_program('lipo')
+-  codesign = find_program('codesign')
+ else
+   install_name_tool = ''
+   lipo = ''
+-  codesign = ''
+ endif
+
+ have_simmy_backend = get_option('simmy_backend') \
+@@ -637,6 +635,14 @@
+     .disable_auto_if(meson.is_subproject() or not meson.can_run_host_binaries()) \
+     .allowed()
+
++codesign = ''
++if host_os_family == 'darwin' and (
++    have_in_tree_payloads or have_local_backend or have_compiler_backend or
++    build_server or build_portal or build_inject or build_gadget or build_tests
++)
++  codesign = find_program('codesign')
++endif
++
+ foreach b : [['local', have_local_backend],
+              ['simmy', have_simmy_backend],
+              ['fruity', have_fruity_backend],
+@@ -649,7 +655,7 @@
+   endif
+ endforeach
+
+-if host_os_family == 'darwin' or host_os == 'android' or have_barebone_backend or have_compiler_backend
++if (host_os_family == 'darwin' and have_local_backend) or host_os == 'android' or have_barebone_backend or have_compiler_backend
+   node = find_program('node', version: '>=18.0.0', native: true, required: false)
+   if not node.found()
+     error('Need Node.js >= 18.0.0 to process JavaScript code at build time')
