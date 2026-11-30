@@ -21,4 +21,4 @@ esac
 dev/scripts/yocto build "$kas_config"
 
 exec dev/scripts/yocto shell "$kas_config" \
-    -c 'exec runqemu qemuarm64 core-image-minimal nographic slirp snapshot'
+    -c 'exec runqemu qemuarm64 frida-image-devel nographic slirp snapshot'

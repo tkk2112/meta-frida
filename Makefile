@@ -31,7 +31,7 @@ OELINT_FORMAT := $(OELINT_FORMAT_CHECK) \
 	--nobackup
 
 OELINT_FILES := $(shell find \
-	recipes-frida recipes-devtools recipes-test* classes-recipe conf \
+	recipes-core recipes-frida recipes-devtools recipes-test* classes-recipe conf \
 	-type f \( -name '*.bb' -o -name '*.bbappend' -o -name '*.bbclass' -o -name '*.inc' \))
 
 .PHONY: \
