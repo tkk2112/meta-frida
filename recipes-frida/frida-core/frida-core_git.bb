@@ -5,7 +5,10 @@ DESCRIPTION = "Frida Core with the Linux local backend and frida-server."
 HOMEPAGE = "https://frida.re/"
 
 LICENSE = "wxWindows"
-LIC_FILES_CHKSUM = "file://COPYING;beginline=1;endline=7;md5=1d5e6a1f76dff6205d5a997bce134d2c"
+LIC_FILES_CHKSUM = "\
+    file://COPYING;beginline=1;endline=7;md5=1d5e6a1f76dff6205d5a997bce134d2c \
+    file://subprojects/efni/COPYING;md5=daefb4ab251d39dd9ee9f663fcb00d09 \
+"
 NO_GENERIC_LICENSE[wxWindows] = "COPYING"
 
 DEPENDS = "\
@@ -41,6 +44,7 @@ require conf/include/frida-darwin-rpath.inc
 # nooelint: oelint.var.override - The additional releng sources require named SRC_URI entries
 SRC_URI = "\
     ${FRIDA_SOURCE_URI};name=core \
+    ${@d.getVarFlag('FRIDA_COMPONENT_URI', 'efni')};name=efni;destsuffix=${BP}/subprojects/efni \
     ${FRIDA_RELENG_URI};name=releng;destsuffix=${BP}/releng \
     ${FRIDA_RELENG_MESON_URI};name=relengmeson;destsuffix=${BP}/releng/meson \
     ${FRIDA_RELENG_TOMLKIT_URI};name=relengtomlkit;destsuffix=${BP}/releng/tomlkit \
@@ -54,10 +58,11 @@ SRC_URI:append:class-nativesdk = " file://frida-core.nativesdk.cross"
 SRC_URI:append:class-nativesdk:darwin21 = " file://0001-meson-guard-Darwin-payload-build-tools.patch"
 
 SRCREV_core = "${FRIDA_SOURCE_SRCREV}"
+SRCREV_efni = "${@d.getVarFlag('FRIDA_COMPONENT_SRCREV', 'efni')}"
 SRCREV_releng = "${FRIDA_RELENG_SRCREV}"
 SRCREV_relengmeson = "${FRIDA_RELENG_MESON_SRCREV}"
 SRCREV_relengtomlkit = "${FRIDA_RELENG_TOMLKIT_SRCREV}"
-SRCREV_FORMAT = "core_releng_relengmeson_relengtomlkit"
+SRCREV_FORMAT = "core_efni_releng_relengmeson_relengtomlkit"
 
 # Core installs into normal system locations, unlike private dependencies.
 FRIDA_MESON_PREFIX = "${prefix}"
