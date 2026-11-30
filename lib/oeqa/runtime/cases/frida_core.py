@@ -6,6 +6,7 @@ import threading
 import time
 import traceback
 from contextlib import contextmanager
+from pathlib import Path
 
 if __name__ != "__main__":
     from oeqa.core.decorator.depends import OETestDepends
@@ -370,7 +371,30 @@ if __name__ != "__main__":
 
                 self.target.run(f"rm -f {pid_file} {exit_file}")
 
+        def _run_mac_client(self, pid, exchange):
+            directory = Path(exchange)
+            pending = directory / "pid.tmp"
+            pending.write_text(f"{pid}\n")
+            pending.replace(directory / "pid")
+
+            deadline = time.monotonic() + 150
+            result = directory / "result"
+            while time.monotonic() < deadline:
+                if result.is_file():
+                    self.assertEqual(
+                        result.read_text().strip(), "0", "Mac Frida client failed"
+                    )
+                    return
+                time.sleep(0.2)
+
+            self.fail("Timed out waiting for the Mac Frida client")
+
         def _run_client(self, pid, mode=None):
+            exchange = self.tc.td.get("FRIDA_MAC_CLIENT_DIR")
+            if mode is None and exchange:
+                self._run_mac_client(pid, exchange)
+                return
+
             command = [FRIDA_PYTHON, __file__, str(pid)]
 
             if mode is not None:

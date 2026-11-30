@@ -7,17 +7,19 @@ if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
 fi
 
 usage() {
-    echo "Usage: $0 [--gum] [--frida] [--linux-output directory] <yocto-sdk-installer.sh>" >&2
+    echo "Usage: $0 [--gum] [--frida|--frida-qemu] [--linux-output directory] <yocto-sdk-installer.sh>" >&2
     exit 2
 }
 
 check_gum=no
 check_frida=no
+check_qemu=no
 linux_output=
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gum) check_gum=yes; shift ;;
         --frida) check_frida=yes; shift ;;
+        --frida-qemu) check_frida=yes; check_qemu=yes; shift ;;
         --linux-output)
             [[ $# -ge 2 && -n "$2" ]] || usage
             linux_output=$2
@@ -288,6 +290,45 @@ if [[ "$check_frida" == yes ]]; then
     "$native_bindir/python3" -c 'import frida; print("Frida Python:", frida.__version__)'
     "$native_bindir/frida-ps" --version
     "$native_bindir/frida-trace" --help >/dev/null
+fi
+
+if [[ "$check_qemu" == yes ]]; then
+    echo "=== Run the native Frida client against QEMU ==="
+    exchange="$tmp/frida-qemu"
+    mkdir -m 1777 "$exchange"
+    "$native_bindir/python3" - "$exchange" "$native_bindir" \
+        "$root/lib/oeqa/runtime/cases/frida_core.py" <<'PY_EOF' &
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+exchange, bindir, case = map(Path, sys.argv[1:])
+pid_file = exchange / "pid"
+result = 1
+try:
+    while not pid_file.is_file():
+        time.sleep(0.2)
+    pid = int(pid_file.read_text())
+    subprocess.run([bindir / "frida-ps", "-H", "127.0.0.1:27042"], check=True, timeout=30)
+    subprocess.run([sys.executable, case, str(pid)], check=True, timeout=60)
+    result = 0
+finally:
+    pending = exchange / "result.tmp"
+    pending.write_text(f"{result}\n")
+    pending.replace(exchange / "result")
+PY_EOF
+    client=$!
+    trap 'kill "$client" 2>/dev/null || true; wait "$client" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+
+    YOCTO_OUTPUT_DIR="$exchange" "$root/dev/scripts/yocto" build dev/kas/smoketest-mac-frida.yml
+    if [[ ! -f "$exchange/result" ]]; then
+        echo "FAIL: QEMU suite finished without running the Mac client" >&2
+        exit 1
+    fi
+    wait "$client"
+    trap 'rm -rf "$tmp"' EXIT
+    echo "PASS: native Mac Frida client connected and detached"
 fi
 
 if [[ "$check_gum" == yes ]]; then

@@ -1,0 +1,12 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/smoketest-base.yml
+    - dev/kas/smoketest/core.yml
+
+local_conf_header:
+  frida-mac-client: |
+    # The container publishes only this second port, on Mac loopback.
+    QB_SLIRP_OPT = "-netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22,hostfwd=tcp:0.0.0.0:27042-:27042"
+    FRIDA_MAC_CLIENT_DIR = "/sdk-output"
+    TESTIMAGE_UPDATE_VARS:append = " FRIDA_MAC_CLIENT_DIR"

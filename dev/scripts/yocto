@@ -130,6 +130,11 @@ if [[ "${1:-}" == "shell" && -t 0 && -t 1 ]]; then
     runtime_args+=(-it)
 fi
 
+if [[ "${1:-}" == build && "${2:-}" == dev/kas/smoketest-mac-frida.yml ]]; then
+    : "${YOCTO_OUTPUT_DIR:?Set YOCTO_OUTPUT_DIR for the Mac Frida smoke test}"
+    runtime_args+=(--publish 127.0.0.1:27042:27042)
+fi
+
 exec "$engine" run \
     --rm \
     --init \
