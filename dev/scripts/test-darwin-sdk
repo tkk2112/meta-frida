@@ -296,9 +296,13 @@ fi
 
 if [[ "$check_compiler" == yes ]]; then
     echo "=== Compile TypeScript using the native Frida SDK ==="
-    printf '%s\n' 'export const message: string = "frida_sdk_compiler_smoke";' >"$tmp/smoke.ts"
-    "$native_bindir/frida-compile" "$tmp/smoke.ts" -o "$tmp/smoke.js"
-    grep -q 'frida_sdk_compiler_smoke' "$tmp/smoke.js"
+    mkdir "$tmp/compiler-project"
+    (
+        cd -P -- "$tmp/compiler-project"
+        printf '%s\n' 'export const message: string = "frida_sdk_compiler_smoke";' >smoke.ts
+        "$native_bindir/frida-compile" smoke.ts -o smoke.js
+        grep -q 'frida_sdk_compiler_smoke' smoke.js
+    )
     echo "PASS: Frida compiled TypeScript to JavaScript"
 fi
 
