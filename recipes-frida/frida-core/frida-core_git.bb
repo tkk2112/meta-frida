@@ -153,7 +153,7 @@ do_configure:prepend() {
         export GOENV=off GOFLAGS="-mod=readonly -modcacherw -trimpath"
         export GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local
         if [ "${SDK_OS}" = "darwin21" ] && [ "${CLASSOVERRIDE}" = "class-nativesdk" ]; then
-            export CGO_LDFLAGS="${FRIDA_DARWIN_LINK_FLAGS}"
+            export CGO_LDFLAGS="${FRIDA_DARWIN_TOOLCHAIN_LINK_FLAGS}"
         fi
         export npm_config_cache="${WORKDIR}/frida-compiler-npm-cache"
         export npm_config_offline=true npm_config_ignore_scripts=true
