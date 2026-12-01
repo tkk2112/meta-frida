@@ -5,11 +5,16 @@ agent or application. Defer the signing tool lookup until Meson knows
 which targets are enabled. Require JavaScript tooling on Darwin only
 when building the local agent scripts or another JavaScript backend.
 
+Defer signing the installed cross-built compiler plugin to the SDK
+installer. Keep signing in the build for local payloads.
+
 Upstream-Status: Pending
 ---
+diff --git a/meson.build b/meson.build
+index 9517ac6..f4d4cbb 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -517,11 +517,9 @@
+@@ -540,11 +540,9 @@ endif
  if host_os_family == 'darwin'
    install_name_tool = find_program('install_name_tool')
    lipo = find_program('lipo')
@@ -21,13 +26,16 @@ Upstream-Status: Pending
  endif
 
  have_simmy_backend = get_option('simmy_backend') \
-@@ -637,6 +635,14 @@
+@@ -664,6 +662,17 @@ build_tests = get_option('tests') \
      .disable_auto_if(meson.is_subproject() or not meson.can_run_host_binaries()) \
      .allowed()
 
++# Installed cross-built compiler plugins are signed by the SDK installer.
++compiler_can_defer_signing = meson.is_cross_build() and assets_mode == 'installed'
 +codesign = ''
 +if host_os_family == 'darwin' and (
-+    have_in_tree_payloads or have_local_backend or have_compiler_backend or
++    have_in_tree_payloads or have_local_backend or
++    (have_compiler_backend and not compiler_can_defer_signing) or
 +    build_server or build_portal or build_inject or build_gadget or build_tests
 +)
 +  codesign = find_program('codesign')
@@ -36,7 +44,7 @@ Upstream-Status: Pending
  foreach b : [['local', have_local_backend],
               ['simmy', have_simmy_backend],
               ['fruity', have_fruity_backend],
-@@ -649,7 +655,7 @@
+@@ -676,7 +685,7 @@ foreach b : [['local', have_local_backend],
    endif
  endforeach
 
@@ -45,3 +53,24 @@ Upstream-Status: Pending
    node = find_program('node', version: '>=18.0.0', native: true, required: false)
    if not node.found()
      error('Need Node.js >= 18.0.0 to process JavaScript code at build time')
+diff --git a/tools/post-process.py b/tools/post-process.py
+index 4d0cd49..24ef3b3 100644
+--- a/tools/post-process.py
++++ b/tools/post-process.py
+@@ -27,7 +27,7 @@ def main(argv):
+
+     is_apple_os = host_os in {"macos", "ios", "watchos", "tvos"}
+
+-    if is_apple_os:
++    if is_apple_os and codesign is not None:
+         envvar_name = f"{host_os.upper()}_CERTID"
+         certid = os.environ.get(envvar_name, None)
+         if certid is None:
+@@ -55,6 +55,7 @@ def main(argv):
+             if kind == "shared-library":
+                 subprocess.run(install_name_tool + ["-id", identity, intermediate_path], **run_kwargs)
+
++        if is_apple_os and codesign is not None:
+             codesign_args = ["-f", "-s", certid]
+             if kind == "executable":
+                 if host_os == "macos":

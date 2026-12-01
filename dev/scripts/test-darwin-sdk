@@ -7,18 +7,20 @@ if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
 fi
 
 usage() {
-    echo "Usage: $0 [--gum] [--frida|--frida-qemu] [--linux-output directory] <yocto-sdk-installer.sh>" >&2
+    echo "Usage: $0 [--gum] [--frida|--frida-qemu|--compiler] [--linux-output directory] <yocto-sdk-installer.sh>" >&2
     exit 2
 }
 
 check_gum=no
 check_frida=no
+check_compiler=no
 check_qemu=no
 linux_output=
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gum) check_gum=yes; shift ;;
         --frida) check_frida=yes; shift ;;
+        --compiler) check_frida=yes; check_compiler=yes; shift ;;
         --frida-qemu) check_frida=yes; check_qemu=yes; shift ;;
         --linux-output)
             [[ $# -ge 2 && -n "$2" ]] || usage
@@ -290,6 +292,14 @@ if [[ "$check_frida" == yes ]]; then
     "$native_bindir/python3" -c 'import frida; print("Frida Python:", frida.__version__)'
     "$native_bindir/frida-ps" --version
     "$native_bindir/frida-trace" --help >/dev/null
+fi
+
+if [[ "$check_compiler" == yes ]]; then
+    echo "=== Compile TypeScript using the native Frida SDK ==="
+    printf '%s\n' 'export const message: string = "frida_sdk_compiler_smoke";' >"$tmp/smoke.ts"
+    "$native_bindir/frida-compile" "$tmp/smoke.ts" -o "$tmp/smoke.js"
+    grep -q 'frida_sdk_compiler_smoke' "$tmp/smoke.js"
+    echo "PASS: Frida compiled TypeScript to JavaScript"
 fi
 
 if [[ "$check_qemu" == yes ]]; then

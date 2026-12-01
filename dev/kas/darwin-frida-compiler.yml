@@ -1,0 +1,10 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/darwin-frida-tools.yml
+
+local_conf_header:
+  darwin-frida-compiler: |
+    HOSTTOOLS += "node npm"
+    PACKAGECONFIG:append:pn-nativesdk-frida-core = " compiler"
+    TOOLCHAIN_OUTPUTNAME:append = "-compiler"

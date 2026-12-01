@@ -41,6 +41,8 @@ require conf/include/frida-darwin-clang.inc
 
 require conf/include/frida-darwin-rpath.inc
 
+require frida-compiler-sources.inc
+
 # nooelint: oelint.var.override - The additional releng sources require named SRC_URI entries
 SRC_URI = "\
     ${FRIDA_SOURCE_URI};name=core \
@@ -53,6 +55,7 @@ SRC_URI = "\
     file://frida-valac.in \
 "
 SRC_URI:append:class-nativesdk = " file://frida-core.nativesdk.cross"
+SRC_URI:append = " ${@bb.utils.contains('PACKAGECONFIG', 'compiler', d.getVar('FRIDA_COMPILER_SRC_URI'), '', d)}"
 
 # nooelint: oelint.file.patchsignedoff - DCO sign-off requires the contributor’s attestation
 SRC_URI:append:class-nativesdk:darwin21 = " file://0001-meson-guard-Darwin-payload-build-tools.patch"
@@ -63,6 +66,11 @@ SRCREV_releng = "${FRIDA_RELENG_SRCREV}"
 SRCREV_relengmeson = "${FRIDA_RELENG_MESON_SRCREV}"
 SRCREV_relengtomlkit = "${FRIDA_RELENG_TOMLKIT_SRCREV}"
 SRCREV_FORMAT = "core_efni_releng_relengmeson_relengtomlkit"
+
+PACKAGECONFIG ??= ""
+PACKAGECONFIG[compiler] = "-Dcompiler_backend=enabled,-Dcompiler_backend=disabled,go-binary-native"
+
+GO_MOD_CACHE_DIR = "frida-compiler-go"
 
 # Core installs into normal system locations, unlike private dependencies.
 FRIDA_MESON_PREFIX = "${prefix}"
@@ -126,7 +134,6 @@ EXTRA_OEMESON:append = "\
     -Dfruity_backend=disabled \
     -Ddroidy_backend=disabled \
     -Dbarebone_backend=disabled \
-    -Dcompiler_backend=disabled \
     -Dserver=${FRIDA_CORE_SERVER} \
     -Dportal=disabled \
     -Dinject=disabled \
@@ -139,6 +146,21 @@ EXTRA_OEMESON:append = "\
 "
 
 do_configure:prepend() {
+    if ${@bb.utils.contains('PACKAGECONFIG', 'compiler', 'true', 'false', d)}; then
+        export GOMODCACHE="${UNPACKDIR}/${GO_MOD_CACHE_DIR}"
+        export GOCACHE="${WORKDIR}/frida-compiler-go-cache"
+        export CGO_CFLAGS="${CFLAGS}"
+        export GOENV=off GOFLAGS="-mod=readonly -modcacherw -trimpath"
+        export GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local
+        if [ "${SDK_OS}" = "darwin21" ] && [ "${CLASSOVERRIDE}" = "class-nativesdk" ]; then
+            export CGO_LDFLAGS="${FRIDA_DARWIN_LINK_FLAGS}"
+        fi
+        export npm_config_cache="${WORKDIR}/frida-compiler-npm-cache"
+        export npm_config_offline=true npm_config_ignore_scripts=true
+        export npm_config_audit=false npm_config_fund=false
+        npm cache add "${UNPACKDIR}"/frida-compiler-npm/*.tgz
+    fi
+
     test -x "${FRIDA_VALAC}" || \
         bbfatal "Frida Vala compiler not found"
 
