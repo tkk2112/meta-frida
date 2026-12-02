@@ -1,0 +1,9 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+
+Name: luma-shader-translate
+Description: Luma GLSL to Metal shader translator
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lluma-shader-translate
+Cflags: -I${includedir}/luma-shader-translate

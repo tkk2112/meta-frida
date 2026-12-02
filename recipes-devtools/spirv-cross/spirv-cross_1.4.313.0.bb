@@ -7,6 +7,11 @@ LICENSE = "Apache-2.0 & MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
                     file://LICENSES/MIT.txt;md5=38aa75cf4c4c87f018227d5ec9638d75"
 
+# OE maps -cross- dependencies to build tools in native recipes.
+PROVIDES:append:class-target = " spirv-translator"
+PROVIDES:append:class-native = " spirv-translator-native"
+PROVIDES:append:class-nativesdk = " nativesdk-spirv-translator"
+
 SRC_URI = "git://github.com/KhronosGroup/SPIRV-Cross.git;protocol=https;nobranch=1;tag=vulkan-sdk-${PV}"
 SRCREV = "2275d0efc4f2fa46851035d9d3c67c105bc8b99e"
 
