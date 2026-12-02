@@ -1,0 +1,26 @@
+Subject: [PATCH] meson: use build-machine sdb for generated data
+
+Upstream-Status: Pending
+
+diff --git a/meson.build b/meson.build
+index 89d3e66499..ea5f6c9c0e 100644
+--- a/meson.build
++++ b/meson.build
+@@ -578,7 +578,7 @@ sdb_dep = declare_dependency(
+   include_directories: libsdb_includes
+ )
+
+-sdb_exe = libsdb_sp.get_variable('sdb_exe')
++sdb_exe = libsdb_sp.get_variable('sdb_native_exe')
+
+ if host_machine.system() == 'windows'
+ copyinout = [
+@@ -591,7 +591,7 @@ endif
+
+ if host_machine.system() != 'uefi'
+   sdb_install = custom_target('r2sdb',
+-    input : sdb_exe,
++    input : libsdb_sp.get_variable('sdb_exe'),
+     output : 'r2sdb',
+     command : copyinout,
+     install : true,

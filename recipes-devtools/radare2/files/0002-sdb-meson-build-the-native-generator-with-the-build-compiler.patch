@@ -1,0 +1,20 @@
+Subject: [PATCH] meson: build the native generator with the build compiler
+
+Upstream-Status: Pending
+
+diff --git a/meson.build b/meson.build
+index 1097536..016c73a 100644
+--- a/meson.build
++++ b/meson.build
+@@ -157,9 +157,9 @@ else
+ endif
+
+ if meson.is_cross_build()
+-  sdb_native_exe = executable('sdb_native', join_paths('src','entry.c'),
++  sdb_native_exe = executable('sdb_native', ['src/entry.c'] + libsdb_sources,
+     include_directories: sdb_inc,
+-    link_with: [link_with],
++    native: true,
+     install: false,
+     implicit_include_directories: false
+   )
