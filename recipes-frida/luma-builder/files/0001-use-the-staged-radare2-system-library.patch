@@ -1,0 +1,30 @@
+Subject: [PATCH] Use the staged Radare2 system library
+
+Upstream-Status: Inappropriate [Yocto integration]
+
+diff --git a/Package.swift b/Package.swift
+index 067d5ee..dd49a59 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -1,13 +1,6 @@
+ // swift-tools-version: 5.9
+ import PackageDescription
+
+-#if canImport(Darwin)
+-let radare2Target: Target = .binaryTarget(
+-    name: "Radare2",
+-    url: "https://github.com/radareorg/SwiftyR2/releases/download/20261007-0b48eab/Radare2-20261007-0b48eab.xcframework.zip",
+-    checksum: "6cb08a3a6e007ce6ca7197e116bd9752da361be59b1b70d5b6e569cc3ab4bd08"
+-)
+-#else
+ let radare2Target: Target = .systemLibrary(
+     name: "Radare2",
+     pkgConfig: "r_core",
+@@ -16,7 +9,6 @@ let radare2Target: Target = .systemLibrary(
+         .brew(["radare2"]),
+     ]
+ )
+-#endif
+
+ let package = Package(
+     name: "SwiftyR2",

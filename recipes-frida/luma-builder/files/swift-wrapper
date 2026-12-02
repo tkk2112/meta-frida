@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+
+set -eu
+command=$1
+shift
+exec "$LUMA_XCODE" swift "$command" \
+    --pkg-config-path "$LUMA_NATIVE_USR/lib/pkgconfig" \
+    --pkg-config-path "$LUMA_NATIVE_USR/lib/frida/lib/pkgconfig" \
+    -Xlinker -rpath -Xlinker "$LUMA_NATIVE_USR/lib" \
+    -Xlinker -rpath -Xlinker "$LUMA_NATIVE_USR/lib/frida/lib" "$@"

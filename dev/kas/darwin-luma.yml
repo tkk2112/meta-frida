@@ -1,0 +1,10 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/darwin-frida-compiler.yml
+
+local_conf_header:
+  darwin-luma: |
+    FRIDA_MESON_LIBRARY:pn-nativesdk-frida-json-glib = "shared"
+    TOOLCHAIN_HOST_TASK:append = " nativesdk-luma-builder nativesdk-frida-json-glib-dev nativesdk-luma-shader-translate-dev nativesdk-radare2-dev nativesdk-radare2-staticdev"
+    TOOLCHAIN_OUTPUTNAME:append = "-luma"

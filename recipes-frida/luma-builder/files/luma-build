@@ -1,0 +1,85 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+
+set -eu
+
+if [ "${1-}" = "--help" ]; then
+    printf '%s\n' 'Usage: luma-build' 'Build Luma.app inside this Darwin SDK.'
+    exit 0
+fi
+if [ "$#" -ne 0 ]; then
+    printf '%s\n' 'Usage: luma-build' >&2
+    exit 2
+fi
+
+bin=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
+LUMA_NATIVE_USR=${bin%/bin}
+native=${LUMA_NATIVE_USR%/usr}
+sdk=${native%/sysroots/*}
+LUMA_XCODE="$bin/darwin-xcode"
+export LUMA_NATIVE_USR LUMA_XCODE
+"$LUMA_XCODE" check 26
+
+if [ ! -w "$sdk" ]; then
+    printf 'The SDK directory must be writable to build Luma: %s\n' "$sdk" >&2
+    exit 1
+fi
+mkdir -p "$sdk/Applications"
+destination="$sdk/Applications/Luma.app"
+lock="$sdk/Applications/.luma-build.lock"
+if ! mkdir "$lock"; then
+    printf 'Another Luma build holds %s\n' "$lock" >&2
+    exit 1
+fi
+work=
+cleanup() {
+    if [ -n "$work" ]; then
+        if [ -e "$work/previous.app" ] && [ ! -e "$destination" ]; then
+            mv "$work/previous.app" "$destination" || {
+                printf 'Previous app remains at %s/previous.app\n' "$work" >&2
+                rmdir "$lock"
+                return
+            }
+        fi
+        rm -rf -- "$work"
+    fi
+    rmdir "$lock"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+work=$(mktemp -d "$sdk/Applications/.luma-build.XXXXXXXX")
+tar -xzf "$LUMA_NATIVE_USR/share/luma-builder/luma-inputs.tar.gz" -C "$work"
+
+# Use only the host SDK's package metadata. A sourced Yocto environment points
+# pkg-config and compiler variables at the embedded Linux target.
+unset SDKROOT CC CXX CPP LD AR CFLAGS CPPFLAGS CXXFLAGS LDFLAGS
+unset PKG_CONFIG_SYSTEM_INCLUDE_PATH PKG_CONFIG_SYSTEM_LIBRARY_PATH SPI_BUILDER
+export USE_SYSTEM_FRIDA=1
+export PKG_CONFIG_SYSROOT_DIR=''
+export PKG_CONFIG_LIBDIR="$LUMA_NATIVE_USR/lib/pkgconfig:$LUMA_NATIVE_USR/lib/frida/lib/pkgconfig"
+export PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR"
+export PATH="$bin:/usr/bin:/bin"
+pkg-config --exists frida-core-1.0 r_core luma-shader-translate
+
+cd "$work/luma"
+LUMA_VERSION=$(cat VERSION)
+export LUMA_VERSION
+PATH="$LUMA_NATIVE_USR/libexec/luma-build:$PATH" Scripts/generate-sources.sh
+
+"$LUMA_XCODE" xcodebuild -project Luma.xcodeproj -scheme Luma \
+    -configuration Release -destination 'generic/platform=macOS' \
+    -derivedDataPath "$work/derived" -disableAutomaticPackageResolution \
+    -skipPackageUpdates \
+    "CONFIGURATION_BUILD_DIR=$work/products" \
+    "LD_RUNPATH_SEARCH_PATHS=\$(inherited) \"$LUMA_NATIVE_USR/lib\" \"$LUMA_NATIVE_USR/lib/frida/lib\"" \
+    "MARKETING_VERSION=$LUMA_VERSION" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+
+app="$work/products/Luma.app"
+test -x "$app/Contents/MacOS/Luma"
+/usr/bin/codesign --force --sign - "$app"
+/usr/bin/codesign --verify "$app"
+if [ -e "$destination" ]; then
+    mv "$destination" "$work/previous.app"
+fi
+mv "$app" "$destination"
+printf 'Built %s\n' "$destination"

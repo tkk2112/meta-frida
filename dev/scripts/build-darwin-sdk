@@ -9,11 +9,12 @@ case "${1:-}" in
     --gum) config=dev/kas/darwin-frida-gum.yml ;;
     --frida) config=dev/kas/darwin-frida-tools.yml ;;
     --compiler) config=dev/kas/darwin-frida-compiler.yml ;;
-    *) echo "Usage: $0 [--gum|--frida|--compiler]" >&2; exit 2 ;;
+    --luma) config=dev/kas/darwin-luma.yml ;;
+    *) echo "Usage: $0 [--gum|--frida|--compiler|--luma]" >&2; exit 2 ;;
 esac
 
 if [[ $# -gt 1 ]]; then
-    echo "Usage: $0 [--gum|--frida|--compiler]" >&2
+    echo "Usage: $0 [--gum|--frida|--compiler|--luma]" >&2
     exit 2
 fi
 
