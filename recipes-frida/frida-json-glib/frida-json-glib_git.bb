@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 SUMMARY = "Frida's private JSON-GLib"
-DESCRIPTION = "Frida-pinned JSON-GLib built as a private static dependency."
+DESCRIPTION = "Frida-pinned JSON-GLib built as a private dependency."
 HOMEPAGE = "https://github.com/frida/json-glib"
 
 LICENSE = "LGPL-2.1-or-later"
@@ -14,16 +14,22 @@ PV = "${@d.getVarFlag('FRIDA_DEP_VERSION', 'json-glib')}+git"
 
 inherit frida_dep_meson
 
+require conf/include/frida-darwin-rpath.inc
+
 PKG_CONFIG_PATH:prepend = "${STAGING_LIBDIR}/frida/lib/pkgconfig:"
+
+LDFLAGS:append:class-nativesdk:darwin21 = " ${@'-Wl,-rpath,@loader_path' if d.getVar('FRIDA_MESON_LIBRARY') == 'shared' else ''}"
 
 FILES:${PN} += "\
     ${FRIDA_DEPS_PREFIX}/bin \
 "
+FILES:${PN}:append:class-nativesdk:darwin21 = " ${FRIDA_DEPS_PREFIX}/lib/libjson-glib-1.0.*.dylib"
 
 FILES:${PN}-dev += "\
     ${FRIDA_DEPS_PREFIX}/include \
     ${FRIDA_DEPS_PREFIX}/lib/pkgconfig \
 "
+FILES:${PN}-dev:append:class-nativesdk:darwin21 = " ${FRIDA_DEPS_PREFIX}/lib/libjson-glib-1.0.dylib"
 
 FILES:${PN}-staticdev += "\
     ${FRIDA_DEPS_PREFIX}/lib/*.a \
@@ -42,8 +48,13 @@ do_configure:prepend() {
 }
 
 do_install:append() {
-    test -f "${D}${FRIDA_DEPS_PREFIX}/lib/libjson-glib-1.0.a" || \
-        bbfatal "Private static JSON-GLib was not installed"
+    library="libjson-glib-1.0.a"
+    if [ "${FRIDA_MESON_LIBRARY}" = "shared" ]; then
+        library="libjson-glib-1.0.dylib"
+    fi
+
+    test -f "${D}${FRIDA_DEPS_PREFIX}/lib/$library" || \
+        bbfatal "Private JSON-GLib library $library was not installed"
 
     test -f "${D}${FRIDA_DEPS_PREFIX}/include/json-glib-1.0/json-glib/json-glib.h" || \
         bbfatal "Private JSON-GLib headers were not installed"
@@ -57,5 +68,14 @@ do_install:append() {
            -name 'libjson-glib-1.0.a' \) \
         -print -quit | grep -q .; then
         bbfatal "frida-json-glib installed a public library"
+    fi
+}
+
+do_install:append:class-nativesdk:darwin21() {
+    if [ "${FRIDA_MESON_LIBRARY}" = "shared" ]; then
+        for binary in "${D}${FRIDA_DEPS_PREFIX}/lib/"libjson-glib-1.0.*.dylib \
+                      "${D}${FRIDA_DEPS_PREFIX}/bin/"json-glib-*; do
+            frida_darwin_strip_build_rpath "$binary"
+        done
     fi
 }
