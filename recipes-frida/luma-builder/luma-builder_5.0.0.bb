@@ -11,6 +11,8 @@ LIC_FILES_CHKSUM = "\
     file://${UNPACKDIR}/swift/sparkle/vendor/LICENSE;md5=d06f4adefe480d1d740854e044c6f462 \
 "
 
+NO_GENERIC_LICENSE[wxWindows] = "${UNPACKDIR}/swift/frida-swift/COPYING"
+
 DEPENDS = "cctools-port-crosssdk"
 
 require luma-sources.inc
