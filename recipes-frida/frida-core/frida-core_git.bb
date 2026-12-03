@@ -5,6 +5,7 @@ DESCRIPTION = "Frida Core with the Linux local backend and frida-server."
 HOMEPAGE = "https://frida.re/"
 
 LICENSE = "wxWindows"
+LICENSE:append = "${@bb.utils.contains('PACKAGECONFIG', 'compiler', ' & MIT & Apache-2.0 & BSD-2-Clause & BSD-3-Clause', '', d)}"
 LIC_FILES_CHKSUM = "\
     file://COPYING;beginline=1;endline=7;md5=1d5e6a1f76dff6205d5a997bce134d2c \
     file://subprojects/efni/COPYING;md5=daefb4ab251d39dd9ee9f663fcb00d09 \
@@ -55,7 +56,7 @@ SRC_URI = "\
     file://frida-valac.in \
 "
 SRC_URI:append:class-nativesdk = " file://frida-core.nativesdk.cross"
-SRC_URI:append = " ${@bb.utils.contains('PACKAGECONFIG', 'compiler', d.getVar('FRIDA_COMPILER_SRC_URI'), '', d)}"
+SRC_URI:append = " ${@bb.utils.contains('PACKAGECONFIG', 'compiler', d.getVar('FRIDA_COMPILER_SRC_URI') + ' file://compiler-notices.py', '', d)}"
 
 # nooelint: oelint.file.patchsignedoff - DCO sign-off requires the contributor’s attestation
 SRC_URI:append:class-nativesdk:darwin21 = " file://0001-meson-guard-Darwin-payload-build-tools.patch"
@@ -71,6 +72,7 @@ PACKAGECONFIG ??= ""
 PACKAGECONFIG[compiler] = "-Dcompiler_backend=enabled,-Dcompiler_backend=disabled,go-binary-native"
 
 GO_MOD_CACHE_DIR = "frida-compiler-go"
+FRIDA_COMPILER_NOTICE_DIR = "${datadir}/licenses/${BPN}-compiler"
 
 # Core installs into normal system locations, unlike private dependencies.
 FRIDA_MESON_PREFIX = "${prefix}"
@@ -206,6 +208,15 @@ FILES:frida-server += "\
     ${bindir}/frida-server \
 "
 
+do_install:append() {
+    if ${@bb.utils.contains('PACKAGECONFIG', 'compiler', 'true', 'false', d)}; then
+        "${PYTHON}" "${UNPACKDIR}/compiler-notices.py" \
+            "${UNPACKDIR}/${GO_MOD_CACHE_DIR}" "${UNPACKDIR}/frida-compiler-npm" \
+            "${STAGING_LIBDIR_NATIVE}/go" "${COMMON_LICENSE_DIR}/MIT" \
+            "${D}${FRIDA_COMPILER_NOTICE_DIR}/NOTICE"
+    fi
+}
+
 do_install:append:class-target() {
     test -f "${D}${bindir}/frida-server" || \
         bbfatal "frida-server was not installed"
@@ -226,6 +237,7 @@ do_install:append:class-nativesdk() {
 
 FILES:${PN} += "\
     ${libdir}/girepository-1.0/Frida-1.0.typelib \
+    ${FRIDA_COMPILER_NOTICE_DIR} \
 "
 
 FILES:${PN}-dev += "\
@@ -234,6 +246,8 @@ FILES:${PN}-dev += "\
 "
 
 FILES:${PN}:append:class-nativesdk = " ${libdir}/frida-1.0"
+
+RDEPENDS:frida-server += "${@bb.utils.contains('PACKAGECONFIG', 'compiler', d.getVar('PN'), '', d)}"
 
 # Frida Core installs an unversioned shared library, not a .so symlink.
 SOLIBS:class-nativesdk = ".so"
