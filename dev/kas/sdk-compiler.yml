@@ -1,0 +1,10 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/sdk.yml
+
+local_conf_header:
+  frida-sdk-compiler: |
+    HOSTTOOLS += "node npm"
+    PACKAGECONFIG:append:pn-nativesdk-frida-core = " compiler"
+    TOOLCHAIN_OUTPUTNAME:append = "-compiler"

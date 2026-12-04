@@ -13,6 +13,12 @@ FRIDA_EXPECTED_VERSION=$(
 test -n "$FRIDA_EXPECTED_VERSION"
 export FRIDA_EXPECTED_VERSION
 
+check_compiler=no
+if [ "${1:-}" = "--compiler" ]; then
+    check_compiler=yes
+    shift
+fi
+
 case $# in
     0)
         : "${BUILDDIR:?Run inside dev/scripts/yocto shell or pass an SDK installer}"
@@ -22,7 +28,7 @@ case $# in
         installer="$deploy/$sdk_installer.sh"
         ;;
     1) installer=$1 ;;
-    *) echo "Usage: $0 [yocto-sdk-installer.sh]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--compiler] [yocto-sdk-installer.sh]" >&2; exit 2 ;;
 esac
 
 if [ ! -f "$installer" ]; then
@@ -178,6 +184,19 @@ done
 
 echo "=== Frida CLI version ==="
 frida-ps --version
+
+if [ "$check_compiler" = yes ]; then
+    echo "=== Compile TypeScript using the SDK ==="
+    mkdir "$destination/compiler-project"
+    (
+        cd -P -- "$destination/compiler-project"
+        printf '%s\n' 'export const message: string = "frida_sdk_compiler_smoke";' >smoke.ts
+        frida-compile smoke.ts -o smoke.js
+        grep -q 'frida_sdk_compiler_smoke' smoke.js
+    )
+    test -s "$OECORE_NATIVE_SYSROOT/usr/share/licenses/frida-core-compiler/NOTICE"
+    echo "PASS: Frida compiled TypeScript and the SDK includes compiler notices"
+fi
 
 echo "=== Verify ELF relocation ==="
 
