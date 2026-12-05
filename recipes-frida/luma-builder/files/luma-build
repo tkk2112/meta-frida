@@ -76,6 +76,7 @@ PATH="$LUMA_NATIVE_USR/libexec/luma-build:$PATH" Scripts/generate-sources.sh
 
 app="$work/products/Luma.app"
 test -x "$app/Contents/MacOS/Luma"
+"$bin/python3" "$LUMA_NATIVE_USR/libexec/luma-build/package-luma.py" "$app" "$LUMA_NATIVE_USR"
 # Xcode strips development files covered by the original framework signatures.
 pharo=$(cd -P "$app/Contents/Frameworks/PharoVM.framework/Versions/Current" && pwd)
 sparkle=$(cd -P "$app/Contents/Frameworks/Sparkle.framework/Versions/Current" && pwd)
