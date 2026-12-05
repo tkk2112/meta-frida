@@ -54,6 +54,7 @@ def is_macho(path):
 
 def package(app, sdk):
     frameworks = app / "Contents/Frameworks"
+    plugins = app / "Contents/PlugIns"
     executable = app / "Contents/MacOS/Luma"
     library = sdk / "lib"
     search_dirs = (library, library / "frida/lib")
@@ -67,8 +68,8 @@ def package(app, sdk):
         source = source.resolve(strict=True)
         if not source.is_relative_to(library):
             raise ValueError(f"{source} is outside the SDK library directories")
-        if not destination.resolve().is_relative_to(frameworks):
-            raise ValueError(f"{destination} is outside the app frameworks")
+        if not any(destination.resolve().is_relative_to(directory) for directory in (frameworks, plugins)):
+            raise ValueError(f"{destination} is outside the app code directories")
         if destination in binaries:
             if binaries[destination] != source:
                 raise ValueError(f"Conflicting sources for {destination.name}")
@@ -81,9 +82,8 @@ def package(app, sdk):
             pending.append(destination)
             copied.append(destination)
 
-    # Frida Core looks up this plugin relative to its own library at runtime.
-    plugin = Path("frida-1.0/plugins/frida-compiler-backend.dylib")
-    embed(library / plugin, frameworks / plugin)
+    plugin = "frida-compiler-backend.dylib"
+    embed(library / "frida-1.0/plugins" / plugin, plugins / plugin)
     notice = sdk / "share/licenses/frida-core-compiler/NOTICE"
     resources = app / "Contents/Resources"
     resources.mkdir(parents=True, exist_ok=True)
@@ -140,7 +140,11 @@ def package(app, sdk):
                         raise ValueError(f"{binary.relative_to(app)} has an external runpath: {name}")
             elif command == "LC_ID_DYLIB":
                 if name.startswith("/") and not system_path(name):
-                    changes.extend(("-id", "@rpath/" + str(binary.relative_to(frameworks))))
+                    if binary.is_relative_to(frameworks):
+                        identity = "@rpath/" + str(binary.relative_to(frameworks))
+                    else:
+                        identity = "@loader_path/" + binary.name
+                    changes.extend(("-id", identity))
             else:
                 new_name = dependency(binary, source, name)
                 if new_name != name:
