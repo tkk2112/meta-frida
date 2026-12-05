@@ -1,0 +1,24 @@
+Subject: [PATCH] Import SQLite3 in LumaCore on macOS
+
+Swift 6.4.2 reports that SQLite3 is not loaded when the Release
+optimizer deserializes a GRDB row decoder. Load the Darwin SDK
+module directly in the target that optimizes the decoder.
+
+Upstream-Status: Pending
+
+diff --git a/Sources/LumaCore/Persistence/ProjectStore.swift b/Sources/LumaCore/Persistence/ProjectStore.swift
+--- a/Sources/LumaCore/Persistence/ProjectStore.swift
++++ b/Sources/LumaCore/Persistence/ProjectStore.swift
+@@ -1,7 +1,11 @@
+ import Foundation
+ import GRDB
+ import Synchronization
+-
++
++#if os(macOS)
++import SQLite3
++#endif
++
+ public enum ProjectStoreError: Error, LocalizedError {
+     case madeByEarlierLuma
+     case savedByNewerLuma

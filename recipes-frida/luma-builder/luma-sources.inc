@@ -28,6 +28,7 @@ SRC_URI = "\
     https://github.com/frida/SwiftyPharo/releases/download/vm-20261126.1/SwiftyPharo.image.zip;sha256sum=3805b244c5dea496d43a9ef243568c53aa65d875de7c512f15ba07a6aa983899;downloadfilename=luma-${PV}-pharo-vm-20261126.1.zip;subdir=pharo \
     file://0001-use-the-staged-radare2-system-library.patch;patchdir=${UNPACKDIR}/swift/swiftyr2 \
     file://0002-use-the-packaged-shader-translator.patch \
+    file://0003-import-SQLite3-in-LumaCore-on-macOS.patch \
     file://luma-build \
     file://prepare-luma.py \
     file://swift-wrapper \
