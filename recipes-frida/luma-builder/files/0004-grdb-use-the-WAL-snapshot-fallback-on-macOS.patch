@@ -1,0 +1,20 @@
+Subject: [PATCH] Use the WAL snapshot fallback on macOS
+
+The macOS SDK SQLite library does not export the snapshot functions
+used by this GRDB build. Select the existing value observation
+fallback used on systems without snapshot support.
+
+Upstream-Status: Pending
+
+diff --git a/Package.swift b/Package.swift
+--- a/Package.swift
++++ b/Package.swift
+@@ -16,6 +16,6 @@
+     .define("SQLITE_ENABLE_FTS5"),
+     .define("SQLITE_ENABLE_SNAPSHOT"),
+-    // Not all Linux distributions have support for WAL snapshots.
+-    .define("SQLITE_DISABLE_SNAPSHOT", .when(platforms: [.linux])),
++    // Some system SQLite builds do not export the WAL snapshot APIs.
++    .define("SQLITE_DISABLE_SNAPSHOT", .when(platforms: [.linux, .macOS])),
+ ]
+ var cSettings: [CSetting] = []

@@ -29,6 +29,7 @@ SRC_URI = "\
     file://0001-use-the-staged-radare2-system-library.patch;patchdir=${UNPACKDIR}/swift/swiftyr2 \
     file://0002-use-the-packaged-shader-translator.patch \
     file://0003-import-SQLite3-in-LumaCore-on-macOS.patch \
+    file://0004-grdb-use-the-WAL-snapshot-fallback-on-macOS.patch;patchdir=${UNPACKDIR}/swift/grdb.swift \
     file://luma-build \
     file://prepare-luma.py \
     file://swift-wrapper \
