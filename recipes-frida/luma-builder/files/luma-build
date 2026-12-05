@@ -76,8 +76,15 @@ PATH="$LUMA_NATIVE_USR/libexec/luma-build:$PATH" Scripts/generate-sources.sh
 
 app="$work/products/Luma.app"
 test -x "$app/Contents/MacOS/Luma"
+# Xcode strips development files covered by the original framework signatures.
+pharo=$(cd -P "$app/Contents/Frameworks/PharoVM.framework/Versions/Current" && pwd)
+sparkle=$(cd -P "$app/Contents/Frameworks/Sparkle.framework/Versions/Current" && pwd)
+/usr/bin/find "$pharo" -type f -name '*.dylib' \
+    -exec /usr/bin/codesign --force --sign - {} +
+/usr/bin/codesign --force --sign - "$pharo"
+/usr/bin/codesign --force --sign - "$sparkle"
 /usr/bin/codesign --force --sign - "$app"
-/usr/bin/codesign --verify "$app"
+/usr/bin/codesign --verify --deep --strict "$app"
 if [ -e "$destination" ]; then
     mv "$destination" "$work/previous.app"
 fi
