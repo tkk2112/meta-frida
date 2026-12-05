@@ -1,0 +1,22 @@
+Subject: [PATCH] Look for plugins in the macOS app bundle
+
+When Core runs from an app Frameworks directory, find plugins in
+the sibling PlugIns directory. Preserve the standard installed
+layout when a bundled plugin is absent.
+
+Upstream-Status: Pending
+
+diff --git a/lib/base/asset-location.vala b/lib/base/asset-location.vala
+--- a/lib/base/asset-location.vala
++++ b/lib/base/asset-location.vala
+@@ -49,2 +49,10 @@
+ 		public string derive_plugin_path (string filename) {
++#if DARWIN
++			string contents = Path.get_dirname (libdir);
++			if (Path.get_basename (libdir) == "Frameworks" && Path.get_basename (contents) == "Contents") {
++				string bundled = Path.build_filename (contents, "PlugIns", filename);
++				if (FileUtils.test (bundled, IS_REGULAR))
++					return bundled;
++			}
++#endif
+ 			return Path.build_filename (libdir, Config.FRIDA_LIBDIR_NAME, "plugins", filename);

@@ -59,7 +59,10 @@ SRC_URI:append:class-nativesdk = " file://frida-core.nativesdk.cross"
 SRC_URI:append = " ${@bb.utils.contains('PACKAGECONFIG', 'compiler', d.getVar('FRIDA_COMPILER_SRC_URI') + ' file://compiler-notices.py', '', d)}"
 
 # nooelint: oelint.file.patchsignedoff - DCO sign-off requires the contributor’s attestation
-SRC_URI:append:class-nativesdk:darwin21 = " file://0001-meson-guard-Darwin-payload-build-tools.patch"
+SRC_URI:append:class-nativesdk:darwin21 = " \
+    file://0001-meson-guard-Darwin-payload-build-tools.patch \
+    file://0002-look-for-plugins-in-the-macOS-app-bundle.patch \
+"
 
 SRCREV_core = "${FRIDA_SOURCE_SRCREV}"
 SRCREV_efni = "${@d.getVarFlag('FRIDA_COMPONENT_SRCREV', 'efni')}"
