@@ -31,7 +31,6 @@ SRC_URI = "\
     file://0003-import-SQLite3-in-LumaCore-on-macOS.patch \
     file://0004-grdb-use-the-WAL-snapshot-fallback-on-macOS.patch;patchdir=${UNPACKDIR}/swift/grdb.swift \
     file://luma-build \
-    file://package-luma.py \
     file://prepare-luma.py \
     file://swift-wrapper \
     https://github.com/frida/SwiftyPharo/releases/download/vm-20261120.1/PharoVM.xcframework.zip;name=pharovm;downloadfilename=luma-${PV}-PharoVM.xcframework.zip;subdir=swift/swiftypharo/vendor \

@@ -52,7 +52,6 @@ do_compile() {
 
 do_install() {
     install -Dm 0755 "${UNPACKDIR}/luma-build" "${D}${bindir}/luma-build"
-    install -Dm 0644 "${UNPACKDIR}/package-luma.py" "${D}${libexecdir}/luma-build/package-luma.py"
     install -Dm 0755 "${UNPACKDIR}/swift-wrapper" "${D}${libexecdir}/luma-build/swift"
     install -Dm 0644 "${B}/luma-inputs.tar.gz" "${D}${datadir}/luma-builder/luma-inputs.tar.gz"
 }
@@ -60,6 +59,7 @@ do_install() {
 FILES:${PN} += "${libexecdir}/luma-build"
 
 RDEPENDS:${PN} = "\
+    nativesdk-darwin-app-bundle \
     nativesdk-frida-core \
     nativesdk-frida-json-glib \
     nativesdk-luma-shader-translate \

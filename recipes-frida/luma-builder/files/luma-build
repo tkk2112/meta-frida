@@ -76,7 +76,10 @@ PATH="$LUMA_NATIVE_USR/libexec/luma-build:$PATH" Scripts/generate-sources.sh
 
 app="$work/products/Luma.app"
 test -x "$app/Contents/MacOS/Luma"
-"$bin/python3" "$LUMA_NATIVE_USR/libexec/luma-build/package-luma.py" "$app" "$LUMA_NATIVE_USR"
+"$bin/python3" "$LUMA_NATIVE_USR/libexec/darwin-app-bundle.py" "$app" "$LUMA_NATIVE_USR" \
+    --library-dir frida/lib --plugin frida-1.0/plugins/frida-compiler-backend.dylib
+/usr/bin/install -m 0644 "$LUMA_NATIVE_USR/share/licenses/frida-core-compiler/NOTICE" \
+    "$app/Contents/Resources/FridaCompiler-NOTICE.txt"
 # Xcode strips development files covered by the original framework signatures.
 pharo=$(cd -P "$app/Contents/Frameworks/PharoVM.framework/Versions/Current" && pwd)
 sparkle=$(cd -P "$app/Contents/Frameworks/Sparkle.framework/Versions/Current" && pwd)
