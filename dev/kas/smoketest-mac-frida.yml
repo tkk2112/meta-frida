@@ -4,6 +4,8 @@ header:
     - dev/kas/smoketest-base.yml
     - dev/kas/smoketest/core.yml
 
+target: frida-image-devel
+
 local_conf_header:
   frida-mac-client: |
     # The container publishes only this second port, on Mac loopback.
