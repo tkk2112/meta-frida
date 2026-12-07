@@ -8,6 +8,7 @@ LICENSE = "LGPL-2.1-or-later"
 LIC_FILES_CHKSUM = "file://COPYING;md5=41890f71f740302b785c27661123bff5"
 
 DEPENDS = "frida-glib"
+DEPENDS:append:class-nativesdk:linux = " patchelf-native"
 DEPENDS:append:class-nativesdk:darwin21 = " glib-2.0-native"
 
 PV = "${@d.getVarFlag('FRIDA_DEP_VERSION', 'json-glib')}+git"
@@ -34,6 +35,8 @@ FILES:${PN}-dev:append:class-nativesdk:darwin21 = " ${FRIDA_DEPS_PREFIX}/lib/lib
 FILES:${PN}-staticdev += "\
     ${FRIDA_DEPS_PREFIX}/lib/*.a \
 "
+
+RDEPENDS:${PN}:append:class-nativesdk:linux = " nativesdk-frida-glib"
 
 do_configure:prepend() {
     for dependency in glib-2.0 gobject-2.0 gio-2.0; do
@@ -78,4 +81,10 @@ do_install:append:class-nativesdk:darwin21() {
             frida_darwin_strip_build_rpath "$binary"
         done
     fi
+}
+
+do_install:append:class-nativesdk:linux() {
+    for binary in "${D}${FRIDA_DEPS_PREFIX}/bin/"json-glib-*; do
+        "${STAGING_BINDIR_NATIVE}/patchelf" --set-rpath '$ORIGIN/../lib' "$binary"
+    done
 }
