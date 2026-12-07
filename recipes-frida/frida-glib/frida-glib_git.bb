@@ -115,3 +115,14 @@ FILES:${PN}-dev:append:class-nativesdk:darwin21 = " \
 FILES:${PN}:append:class-nativesdk:darwin21 = " \
     ${FRIDA_DEPS_PREFIX}/lib/*.0.dylib \
 "
+
+# The SDK can also contain the public GLib used by GTK.
+# nooelint: oelint.vars.mispell.unknown - OpenEmbedded uses PRIVATE_LIBS during packaging.
+PRIVATE_LIBS:${PN}:append:class-nativesdk:linux = " \
+    libgio-2.0.so.0 \
+    libgirepository-2.0.so.0 \
+    libglib-2.0.so.0 \
+    libgmodule-2.0.so.0 \
+    libgobject-2.0.so.0 \
+    libgthread-2.0.so.0 \
+"

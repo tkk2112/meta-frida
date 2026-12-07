@@ -249,6 +249,7 @@ FILES:${PN}-dev += "\
 "
 
 FILES:${PN}:append:class-nativesdk = " ${libdir}/frida-1.0"
+RDEPENDS:${PN}:append:class-nativesdk:linux = " nativesdk-frida-glib"
 
 RDEPENDS:frida-server += "${@bb.utils.contains('PACKAGECONFIG', 'compiler', d.getVar('PN'), '', d)}"
 
