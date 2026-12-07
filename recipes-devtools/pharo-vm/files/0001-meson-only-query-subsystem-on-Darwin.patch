@@ -1,0 +1,15 @@
+Subject: [PATCH] meson: only query the subsystem on Darwin
+
+The subsystem distinguishes macOS from other Darwin targets. Linux cross
+files can describe the system without a subsystem.
+
+Upstream-Status: Pending
+
+diff --git a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -36,3 +36,3 @@
+ host_os_family = host_machine.system()
+-host_os = host_machine.subsystem().split('-')[0]
++host_os = host_os_family == 'darwin' ? host_machine.subsystem().split('-')[0] : host_os_family
+ is_darwin = host_os_family == 'darwin'
