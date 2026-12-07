@@ -1,0 +1,27 @@
+header:
+  version: 19
+  includes:
+    - dev/kas/sdk-compiler.yml
+
+repos:
+  meta-openembedded:
+    layers:
+      meta-gnome:
+      meta-networking:
+
+local_conf_header:
+  frida-sdk-luma: |
+    BBCLASSEXTEND:append:pn-appstream = " nativesdk"
+    BBCLASSEXTEND:append:pn-gtk4 = " nativesdk"
+    BBCLASSEXTEND:append:pn-gtksourceview5 = " nativesdk"
+    BBCLASSEXTEND:append:pn-libadwaita = " nativesdk"
+    BBCLASSEXTEND:append:pn-libfyaml = " nativesdk"
+    BBCLASSEXTEND:append:pn-libxkbcommon = " nativesdk"
+    BBCLASSEXTEND:append:pn-libxmlb = " nativesdk"
+    BBCLASSEXTEND:append:pn-xkeyboard-config = " nativesdk"
+
+    EXTRA_OECONF:append:pn-nativesdk-curl = " --enable-versioned-symbols"
+    PACKAGECONFIG:append:pn-nativesdk-curl = " websockets"
+
+    TOOLCHAIN_HOST_TASK:append = " nativesdk-luma"
+    TOOLCHAIN_OUTPUTNAME:append = "-luma"

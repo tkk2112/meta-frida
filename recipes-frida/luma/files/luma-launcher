@@ -1,0 +1,8 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+set -eu
+
+bin=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
+host_prefix=${bin%/bin}
+export XDG_DATA_DIRS="$host_prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+exec "$host_prefix/libexec/luma/LumaGtk" "$@"
