@@ -57,5 +57,6 @@ FILES:${PN} += "\
 "
 
 RDEPENDS:${PN}:append:class-nativesdk = " nativesdk-python3-core"
+RDEPENDS:${PN}:append:class-nativesdk:linux = " nativesdk-frida-glib"
 
 BBCLASSEXTEND = "nativesdk"
